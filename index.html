@@ -642,7 +642,8 @@ body { background: transparent; }
     .then(function () { return Promise.all(COLS.concat(["photos"]).map(getAll)); })
     .then(function (r) {
       COLS.forEach(function (c, i) { mem[c] = r[i]; });
-      Object.keys(r[3]).forEach(function (id) { blobs[id] = r[3][id]; photoUrls[id] = URL.createObjectURL(r[3][id]); });
+      var ph = r[COLS.length] || {};
+      Object.keys(ph).forEach(function (id) { blobs[id] = ph[id]; photoUrls[id] = URL.createObjectURL(ph[id]); });
       if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     }).catch(function () { window.storageProblem = true; });
 
