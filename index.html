@@ -1,0 +1,1387 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#323b27">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Modeling">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Scale Modeling</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Saira+Stencil+One&family=Big+Shoulders+Stencil+Display:wght@800&display=swap">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);-webkit-text-size-adjust:100%}
+body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}
+img{max-width:100%}
+[hidden]:not([hidden=until-found i]){display:none!important}
+
+/* Layout: header plate with tally row, sticky tabs and filters, grid of box photos as data plates.
+   Colour: camo ground, built = green, stash = steel blue, wishlist = amber, in progress = red, on hold = violet. */
+:root {
+  --bg: #7b8660;
+  --surface: #f6f6ea;
+  --surface-2: #e4e5d2;
+  --fg: #20261a;
+  --muted: #5d6450;
+  --line: #bcc0a2;
+  --accent: #1f4d3a;
+  --accent-fg: #f4f8f5;
+  --plate: #323b27;
+  --plate-fg: #eef0dc;
+  --plate-line: #1d2316;
+  --rivet: #8d9670;
+  --hl: #d9c27a;
+  --camo: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='640'%20height='640'%3E%3Cfilter%20id='c'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%20color-interpolation-filters='sRGB'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.007%200.011'%20numOctaves='3'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='3.2%200%200%200%20-1.12%20%203.2%200%200%200%20-1.12%20%203.2%200%200%200%20-1.12%20%200%200%200%200%201'/%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type='discrete'%20tableValues='0.420%200.302%200.702%200.561'/%3E%3CfeFuncG%20type='discrete'%20tableValues='0.459%200.329%200.651%200.604'/%3E%3CfeFuncB%20type='discrete'%20tableValues='0.314%200.224%200.475%200.420'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width='640'%20height='640'%20filter='url(%23c)'/%3E%3C/svg%3E");
+  --f-stencil: "Saira Stencil One", Impact, "Arial Black", sans-serif;
+  --f-title: "Big Shoulders Stencil Display", "Saira Stencil One", Impact, "Arial Narrow", sans-serif;
+  --worn: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='360'%20height='360'%3E%3Cfilter%20id='w'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%20color-interpolation-filters='sRGB'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.75'%20numOctaves='2'%20seed='4'%20stitchTiles='stitch'%20result='a'/%3E%3CfeColorMatrix%20in='a'%20type='matrix'%20values='0%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%20-26%200%200%200%2016.6'%20result='A'/%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.035%200.22'%20numOctaves='3'%20seed='9'%20stitchTiles='stitch'%20result='b'/%3E%3CfeColorMatrix%20in='b'%20type='matrix'%20values='0%200%200%200%200%20%200%200%200%200%200%20%200%200%200%200%200%20%20-22%200%200%200%2015.2'%20result='B'/%3E%3CfeComposite%20in='A'%20in2='B'%20operator='in'/%3E%3C/filter%3E%3Crect%20width='360'%20height='360'%20fill='black'%20filter='url(%23w)'/%3E%3C/svg%3E");
+  --built: #2f7a4b;
+  --stash: #35618f;
+  --wish: #a8680f;
+  --wip: #b23a2e;
+  --hold: #6d5a9a;
+  --danger: #a3302a;
+  --f-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #2a3222; --surface: #1d2218; --surface-2: #2a3123; --fg: #e6ead8; --muted: #a2ab90;
+    --plate: #12160f; --plate-fg: #e3e8d2; --plate-line: #060803; --rivet: #5a634a; --hl: #c9b36a; --camo: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='640'%20height='640'%3E%3Cfilter%20id='c'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%20color-interpolation-filters='sRGB'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.007%200.011'%20numOctaves='3'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='3.2%200%200%200%20-1.12%20%203.2%200%200%200%20-1.12%20%203.2%200%200%200%20-1.12%20%200%200%200%200%201'/%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type='discrete'%20tableValues='0.184%200.122%200.290%200.227'/%3E%3CfeFuncG%20type='discrete'%20tableValues='0.216%200.145%200.290%200.267'/%3E%3CfeFuncB%20type='discrete'%20tableValues='0.165%200.110%200.204%200.188'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width='640'%20height='640'%20filter='url(%23c)'/%3E%3C/svg%3E");
+    --line: #3c4630; --accent: #7fc9a0; --accent-fg: #0f1a14;
+    --built: #6fc28d; --stash: #7fa9d8; --wish: #e0a64e; --wip: #e5776b; --hold: #b3a2e0; --danger: #ef8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #2a3222; --surface: #1d2218; --surface-2: #2a3123; --fg: #e6ead8; --muted: #a2ab90;
+    --plate: #12160f; --plate-fg: #e3e8d2; --plate-line: #060803; --rivet: #5a634a; --hl: #c9b36a; --camo: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='640'%20height='640'%3E%3Cfilter%20id='c'%20x='0'%20y='0'%20width='100%25'%20height='100%25'%20color-interpolation-filters='sRGB'%3E%3CfeTurbulence%20type='fractalNoise'%20baseFrequency='0.007%200.011'%20numOctaves='3'%20seed='11'%20stitchTiles='stitch'/%3E%3CfeColorMatrix%20type='matrix'%20values='3.2%200%200%200%20-1.12%20%203.2%200%200%200%20-1.12%20%203.2%200%200%200%20-1.12%20%200%200%200%200%201'/%3E%3CfeComponentTransfer%3E%3CfeFuncR%20type='discrete'%20tableValues='0.184%200.122%200.290%200.227'/%3E%3CfeFuncG%20type='discrete'%20tableValues='0.216%200.145%200.290%200.267'/%3E%3CfeFuncB%20type='discrete'%20tableValues='0.165%200.110%200.204%200.188'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect%20width='640'%20height='640'%20filter='url(%23c)'/%3E%3C/svg%3E");
+  --line: #3c4630; --accent: #7fc9a0; --accent-fg: #0f1a14;
+  --built: #6fc28d; --stash: #7fa9d8; --wish: #e0a64e; --wip: #e5776b; --hold: #b3a2e0; --danger: #ef8a80;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background-color: var(--bg); background-image: var(--camo); background-size: 640px 640px; color: var(--fg); font-family: var(--f-body); font-size: 15px; line-height: 1.5;
+  padding-block: 0 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: var(--bg); z-index: 20; }
+.wrap { max-width: 1100px; margin: 0 auto; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+header.top {
+  margin-top: 20px; padding: 22px 26px; display: flex; flex-wrap: wrap; gap: 16px 24px; align-items: flex-end; justify-content: space-between;
+  color: var(--plate-fg); border: 2px solid var(--plate-line); border-radius: 6px;
+  background:
+    radial-gradient(circle at 11px 11px, var(--rivet) 0 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 11px) 11px, var(--rivet) 0 3px, transparent 3.5px),
+    radial-gradient(circle at 11px calc(100% - 11px), var(--rivet) 0 3px, transparent 3.5px),
+    radial-gradient(circle at calc(100% - 11px) calc(100% - 11px), var(--rivet) 0 3px, transparent 3.5px),
+    var(--plate);
+  box-shadow: 0 14px 24px -14px rgba(0, 0, 0, .7);
+}
+h1 {
+  font-family: var(--f-title); font-weight: 800; font-size: clamp(2.4rem, 9vw, 4.4rem); letter-spacing: .06em; line-height: .95; margin: 0; text-transform: uppercase; color: var(--hl);
+  -webkit-mask-image: var(--worn); mask-image: var(--worn); -webkit-mask-size: 360px 360px; mask-size: 360px 360px; -webkit-mask-repeat: repeat; mask-repeat: repeat;
+}
+.sub { margin: 8px 0 0; }
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 9px 14px; font-weight: 500; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+.btn.small { padding: 5px 10px; font-size: .85rem; }
+
+.ledger { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0; margin-top: 22px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow: hidden; }
+.ledger div { padding: 12px 14px; border-left: 1px solid var(--line); min-width: 0; }
+.ledger div:first-child { border-left: 0; }
+.ledger b { display: block; font-family: var(--f-stencil); font-weight: 400; font-size: 1.7rem; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.ledger span { font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.ledger small { display: block; color: var(--muted); font-family: var(--f-mono); font-size: .75rem; font-variant-numeric: tabular-nums; }
+.ledger .c-built b { color: var(--built); } .ledger .c-stash b { color: var(--stash); } .ledger .c-wish b { color: var(--wish); } .ledger .c-wip b { color: var(--wip); } .ledger .c-hold b { color: var(--hold); }
+
+.bar { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 10; background: var(--plate); border: 2px solid var(--plate-line); border-radius: 6px; padding: 10px; margin-top: 14px; display: grid; gap: 10px; box-shadow: 0 10px 18px -12px rgba(0, 0, 0, .7); }
+.tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.tab { white-space: nowrap; border: 1px solid var(--line); background: var(--surface); color: var(--fg); border-radius: 999px; padding: 6px 14px; font-weight: 500; display: inline-flex; gap: 8px; align-items: baseline; }
+.tab i { font-style: normal; font-family: var(--f-mono); font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tab[aria-pressed="true"] { background: var(--hl); color: #1c2014; border-color: var(--hl); }
+.tab[aria-pressed="true"] i { color: inherit; opacity: .75; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.filters input, .filters select, .field input, .field select, .field textarea {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; min-width: 0; width: 100%;
+}
+.filters input[type=search] { flex: 1 1 200px; width: auto; }
+.filters select { flex: 0 1 150px; width: auto; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 14px; margin-top: 8px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
+.box { position: relative; aspect-ratio: 4 / 3; background: var(--surface-2); display: grid; place-items: center; border-bottom: 1px solid var(--line); padding: 0; border-left: 0; border-right: 0; border-top: 0; width: 100%; }
+.box img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.box .ph { text-align: center; font-family: var(--f-display); line-height: 1; color: var(--muted); }
+.box .ph b { display: block; font-size: 2.6rem; font-weight: 700; letter-spacing: .02em; }
+.box .ph span { font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; }
+.pill { justify-self: start; font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; border-radius: 3px; background: var(--surface); border: 1px solid currentColor; }
+.s-built { color: var(--built); } .s-stash { color: var(--stash); } .s-wish { color: var(--wish); } .s-wip { color: var(--wip); } .s-hold { color: var(--hold); }
+.info { padding: 10px 12px 12px; display: grid; gap: 4px; flex: 1; align-content: start; }
+.name { font-family: var(--f-display); font-weight: 600; font-size: 1.2rem; line-height: 1.15; margin: 0; overflow-wrap: anywhere; }
+.meta { font-family: var(--f-mono); font-size: .74rem; color: var(--muted); overflow-wrap: anywhere; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 6px; flex-wrap: wrap; }
+.price { font-family: var(--f-mono); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.card a.lnk { font-size: .8rem; color: var(--accent); }
+
+.mixes-d { margin-top: 6px; font-size: .82rem; }
+.mixes-d summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.mixline { margin-top: 6px; border-top: 1px solid var(--line); padding-top: 6px; }
+.mixline b { display: block; font-family: var(--f-display); font-size: 1.02rem; font-weight: 600; }
+.mixline .rc { font-family: var(--f-mono); font-size: .74rem; color: var(--muted); overflow-wrap: anywhere; }
+.field .lbl { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+#mixes { display: grid; gap: 10px; }
+.mix { border: 1px solid var(--line); border-radius: 8px; padding: 10px; display: grid; gap: 8px; background: var(--bg); min-width: 0; }
+.mix input { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 7px 9px; min-width: 0; width: 100%; }
+.mixhead { display: flex; gap: 8px; align-items: center; }
+.mixhead .part { flex: 1; }
+.rline { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+.rline .paint { flex: 1; }
+.rline .parts { width: 64px; flex: none; text-align: center; }
+.mixmeta { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.mixmeta .mnote { grid-column: 1 / -1; }
+.empty { grid-column: 1 / -1; border: 1px dashed var(--line); border-radius: 8px; padding: 44px 20px; text-align: center; color: var(--muted); }
+.empty h2 { font-family: var(--f-display); font-size: 1.6rem; margin: 0 0 6px; color: var(--fg); text-transform: uppercase; }
+.empty p { margin: 0 auto 16px; max-width: 46ch; }
+
+.overlay { position: fixed; inset: 0; background: rgba(10, 16, 12, .55); z-index: 30; display: grid; place-items: start center; overflow-y: auto; padding: 24px 12px; }
+.overlay[hidden] { display: none; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; width: min(560px, 100%); padding: 18px; }
+.panel h2 { font-family: var(--f-display); text-transform: uppercase; font-size: 1.6rem; margin: 0 0 12px; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.field { display: grid; gap: 4px; min-width: 0; align-content: start; }
+.field.full { grid-column: 1 / -1; }
+.field label { font-size: .78rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); }
+.field textarea { min-height: 70px; resize: vertical; }
+.pic { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.pic .thumb { width: 120px; aspect-ratio: 4 / 3; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; display: grid; place-items: center; overflow: hidden; font-size: .75rem; color: var(--muted); text-align: center; }
+.pic .thumb img { width: 100%; height: 100%; object-fit: contain; }
+.actions { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; margin-top: 16px; }
+.actions .r { display: flex; gap: 8px; flex-wrap: wrap; }
+.note { color: var(--muted); font-size: .85rem; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(18px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 9px 16px; border-radius: 6px; z-index: 40; max-width: calc(100% - 32px); }
+.toast[hidden] { display: none; }
+.hbtns { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--surface); color: var(--fg); padding: 9px 16px; font-weight: 500; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+.pgrid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.pcard { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; display: flex; min-width: 0; overflow: hidden; }
+.swatch { flex: none; width: 56px; border: 0; border-right: 1px solid var(--line); padding: 0; }
+.pbody { padding: 8px 10px 10px; display: grid; gap: 2px; flex: 1; min-width: 0; align-content: start; }
+.pbody .name { font-size: 1.1rem; }
+.stock { border: 1px solid currentColor; background: transparent; border-radius: 999px; padding: 2px 10px; font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; justify-self: start; margin-top: 4px; }
+.st-have { color: var(--built); } .st-low { color: var(--wish); } .st-out { color: var(--wip); }
+input[type=color] { padding: 2px; height: 38px; }
+.card, .pcard, .ledger { box-shadow: 0 1px 0 rgba(0, 0, 0, .2), 0 12px 20px -14px rgba(0, 0, 0, .65); }
+.card, .pcard { transition: transform .15s ease; }
+.card:hover, .pcard:hover { transform: translateY(-2px); }
+.ledger { margin-top: 16px; border-color: var(--plate-line); }
+.pill { font-family: var(--f-stencil); font-weight: 400; letter-spacing: .06em; }
+.empty { background: var(--surface); border-color: var(--line); }
+#status, #pstatus { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin-top: 8px; }
+.top .sub { color: var(--plate-fg); opacity: .8; }
+.top .btn.primary, .seg button[aria-pressed="true"] { background: var(--hl); color: #1c2014; border-color: var(--hl); }
+.top .seg { border-color: var(--plate-line); }
+.mix { background: var(--surface-2); }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+.btn[disabled] { opacity: .55; cursor: default; }
+.bar .btn.primary { background: var(--hl); color: #1c2014; border-color: var(--hl); }
+.prow { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; }
+.prow .stock { margin-top: 0; }
+.quick { display: flex; gap: 8px; }
+.quick input { flex: 1; min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 9px 12px; }
+.slist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.shead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 18px 0 8px; padding: 6px 12px; background: var(--plate); color: var(--plate-fg); border: 2px solid var(--plate-line); border-radius: 6px; font-family: var(--f-stencil); letter-spacing: .06em; text-transform: uppercase; font-size: .95rem; }
+.shead .btn { font-family: var(--f-body); text-transform: none; letter-spacing: 0; }
+.srow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 1px 0 rgba(0, 0, 0, .2), 0 12px 20px -14px rgba(0, 0, 0, .65); }
+.srow.done .sname { text-decoration: line-through; color: var(--muted); }
+.chk { width: 30px; height: 30px; border-radius: 6px; border: 2px solid var(--fg); background: var(--surface); color: #fff; font-size: 1.1rem; line-height: 1; padding: 0; }
+.chk.on { background: var(--built); border-color: var(--built); }
+.sname { background: none; border: 0; padding: 0; text-align: left; font-family: var(--f-display); font-weight: 600; font-size: 1.2rem; line-height: 1.15; overflow-wrap: anywhere; color: var(--fg); }
+.sprice { font-family: var(--f-mono); font-size: .85rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sgap { margin-top: 14px; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+.srow a.lnk { font-size: .8rem; color: var(--accent); }
+.sempty { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; color: var(--muted); }
+@media (max-width: 480px) { .form { grid-template-columns: 1fr; } header.top { padding: 18px 20px; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
+
+html { background-color: var(--bg); background-image: var(--camo); background-size: 640px 640px; }
+body { background: transparent; }
+.top .btn:not(.primary) { color: var(--fg); }
+.bpanel p { margin: 0 0 10px; }
+.bpanel .brow { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>SCALE MODELING</h1>
+      <p class="sub">What you've built, what's waiting in the stash and what you want next.</p>
+    </div>
+    <div class="hbtns">
+      <div class="seg" role="group" aria-label="View">
+        <button type="button" id="v-kits" aria-pressed="true">Kits</button>
+        <button type="button" id="v-paints" aria-pressed="false">Paints</button>
+        <button type="button" id="v-shop" aria-pressed="false">Shopping</button>
+      </div>
+      <button class="btn primary" id="add" type="button">+ Add kit</button>
+      <button class="btn" id="backup" type="button">Backup</button>
+    </div>
+  </header>
+
+  <div id="kits-view">
+
+  <div class="ledger" id="ledger" aria-label="Summary"></div>
+
+  <div class="bar">
+    <div class="tabs" id="tabs" role="group" aria-label="Status"></div>
+    <div class="filters">
+      <input type="search" id="q" placeholder="Search by name, brand or kit number" aria-label="Search">
+      <select id="fbrand" aria-label="Brand"><option value="">All brands</option></select>
+      <select id="fscale" aria-label="Scale"><option value="">All scales</option></select>
+      <select id="sort" aria-label="Sort">
+        <option value="new">Newest first</option>
+        <option value="name">Name A-Z</option>
+        <option value="brand">Brand A-Z</option>
+        <option value="scale">Scale</option>
+        <option value="price">Price high to low</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="note" id="status" hidden></div>
+  <div class="grid" id="grid"></div>
+  </div>
+
+  <div id="paints-view" hidden>
+    <div class="ledger" id="pledger" aria-label="Paint summary"></div>
+    <div class="bar">
+      <div class="filters">
+        <input type="search" id="pq" placeholder="Search by brand, code or colour" aria-label="Search paints">
+        <select id="pbrand" aria-label="Brand"><option value="">All brands</option></select>
+        <select id="ptype" aria-label="Type">
+          <option value="">All types</option><option>Acrylic</option><option>Enamel</option><option>Lacquer</option><option>Oil</option><option>Other</option>
+        </select>
+        <select id="pstock" aria-label="Stock">
+          <option value="">All stock</option><option value="have">In stock</option><option value="low">Running low</option><option value="out">Out</option>
+        </select>
+      </div>
+    </div>
+    <div class="note" id="pstatus" hidden></div>
+    <div class="grid pgrid" id="pgrid"></div>
+  </div>
+
+  <div id="shopping-view" hidden>
+    <div class="ledger" id="sledger" aria-label="Shopping summary"></div>
+    <div class="bar">
+      <form class="quick" id="s-quick" autocomplete="off">
+        <input id="s-quick-input" placeholder="Add an item, e.g. Masking tape 6 mm" aria-label="New shopping item">
+        <button class="btn primary" type="submit">Add</button>
+      </form>
+    </div>
+    <div class="note" id="sstatus" hidden></div>
+    <div id="slist"></div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <form class="panel" id="form" role="dialog" aria-modal="true" aria-labelledby="ftitle" autocomplete="off">
+    <h2 id="ftitle">Add kit</h2>
+    <div class="form">
+      <div class="field full"><label for="f-name">Kit name</label><input id="f-name" required placeholder="e.g. Spitfire Mk.Vb"></div>
+      <div class="field"><label for="f-brand">Brand</label><input id="f-brand" list="dl-brand" placeholder="Tamiya"></div>
+      <div class="field"><label for="f-nr">Kit number</label><input id="f-nr" placeholder="61119"></div>
+      <div class="field"><label for="f-scale">Scale</label><input id="f-scale" list="dl-scale" placeholder="1/48"></div>
+      <div class="field"><label for="f-cat">Category</label><input id="f-cat" list="dl-cat" placeholder="Aircraft"></div>
+      <div class="field"><label for="f-status">Status</label>
+        <select id="f-status">
+          <option value="wish">Wishlist</option>
+          <option value="stash">Stash</option>
+          <option value="wip">In progress</option>
+          <option value="hold">On hold</option>
+          <option value="built">Built</option>
+        </select></div>
+      <div class="field"><label for="f-price">Price (EUR)</label><input id="f-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="29.95"></div>
+      <div class="field" id="built-wrap"><label for="f-built">Built on</label><input id="f-built" type="date"></div>
+      <div class="field full"><label for="f-link">Link shop</label><input id="f-link" type="url" placeholder="https://..."></div>
+      <div class="field full"><label for="f-album">Scalemates album (your build photos)</label><input id="f-album" type="url" placeholder="https://www.scalemates.com/profiles/..."></div>
+      <div class="field full"><label for="f-notes">Notes</label><textarea id="f-notes" placeholder="Aftermarket set, decals, what's still missing"></textarea></div>
+      <div class="field full">
+        <span class="lbl">Paint mixes (airbrush)</span>
+        <div id="mixes"></div>
+        <div><button type="button" class="btn small" id="add-mix">+ Add mix</button></div>
+      </div>
+      <div class="field full" id="pic-wrap"><label for="f-file">Box photo</label>
+        <div class="pic">
+          <div class="thumb" id="thumb">No photo</div>
+          <div>
+            <input type="file" id="f-file" accept="image/png,image/jpeg,image/webp,image/gif">
+            <div class="note">The photo is stored at reduced size.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <datalist id="dl-brand"></datalist>
+    <datalist id="dl-paint"></datalist>
+    <datalist id="dl-scale"><option value="1/72"><option value="1/48"><option value="1/35"><option value="1/32"><option value="1/24"><option value="1/700"><option value="1/350"><option value="1/144"><option value="1/12"></datalist>
+    <datalist id="dl-cat"><option value="Aircraft"><option value="Helicopter"><option value="Tank"><option value="Vehicle"><option value="Ship"><option value="Car"><option value="Motorcycle"><option value="Figure"><option value="Sci-fi"><option value="Diorama"></datalist>
+    <div class="actions">
+      <button type="button" class="btn danger" id="del" hidden>Delete</button>
+      <div class="r">
+        <button type="button" class="btn" id="cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="save">Save</button>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="overlay" id="p-overlay" hidden>
+  <form class="panel" id="pform" role="dialog" aria-modal="true" aria-labelledby="pftitle" autocomplete="off">
+    <h2 id="pftitle">Add paint</h2>
+    <div class="form">
+      <div class="field"><label for="p-brand">Brand</label><input id="p-brand" list="dl-pbrand" required placeholder="Tamiya"></div>
+      <div class="field"><label for="p-code">Code</label><input id="p-code" placeholder="XF-62"></div>
+      <div class="field full"><label for="p-name">Colour name</label><input id="p-name" required placeholder="Olive Drab"></div>
+      <div class="field"><label for="p-type">Type</label>
+        <select id="p-type"><option>Acrylic</option><option>Enamel</option><option>Lacquer</option><option>Oil</option><option>Other</option></select></div>
+      <div class="field"><label for="p-stock">Stock</label>
+        <select id="p-stock"><option value="have">In stock</option><option value="low">Running low</option><option value="out">Out</option></select></div>
+      <div class="field"><label for="p-color">Swatch colour</label><input id="p-color" type="color" value="#888888"></div>
+      <div class="field"><label for="p-size">Size</label><input id="p-size" placeholder="10 ml"></div>
+      <div class="field full"><label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Covers well, not for brushing, good for camo"></textarea></div>
+    </div>
+    <datalist id="dl-pbrand"></datalist>
+    <div class="actions">
+      <button type="button" class="btn danger" id="pdel" hidden>Delete</button>
+      <div class="r">
+        <button type="button" class="btn" id="pcancel">Cancel</button>
+        <button type="button" class="btn" id="psave2">Save and next</button>
+        <button type="submit" class="btn primary" id="psave">Save</button>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="overlay" id="s-overlay" hidden>
+  <form class="panel" id="sform" role="dialog" aria-modal="true" aria-labelledby="sftitle" autocomplete="off">
+    <h2 id="sftitle">Add item</h2>
+    <div class="form">
+      <div class="field full"><label for="s-name">Item</label><input id="s-name" required placeholder="e.g. Tamiya XF-1 Flat Black"></div>
+      <div class="field"><label for="s-qty">Quantity</label><input id="s-qty" type="number" min="1" step="1" inputmode="numeric" value="1"></div>
+      <div class="field"><label for="s-price">Price each (EUR)</label><input id="s-price" type="number" min="0" step="0.01" inputmode="decimal" placeholder="2.95"></div>
+      <div class="field full"><label for="s-link">Link (shop)</label><input id="s-link" type="url" placeholder="https://..."></div>
+      <div class="field full"><label for="s-note">Note</label><input id="s-note" placeholder="Shop, size, why you need it"></div>
+    </div>
+    <div class="actions">
+      <button type="button" class="btn danger" id="sdel" hidden>Delete</button>
+      <div class="r">
+        <button type="button" class="btn" id="scancel">Cancel</button>
+        <button type="button" class="btn" id="ssave2">Save and next</button>
+        <button type="submit" class="btn primary" id="ssave">Save</button>
+      </div>
+    </div>
+  </form>
+</div>
+<div class="overlay" id="b-overlay" hidden>
+  <div class="panel bpanel" role="dialog" aria-modal="true" aria-labelledby="bftitle">
+    <h2 id="bftitle">Backup</h2>
+    <p class="note">Everything is stored on this device only. Export a backup file now and then and keep it somewhere safe, for example in iCloud Drive or by sending it to yourself.</p>
+    <p class="note" id="b-count"></p>
+    <p class="note" id="b-last"></p>
+    <div class="brow">
+      <button class="btn primary" id="b-export" type="button">Export backup</button>
+      <button class="btn" id="b-import" type="button">Import backup</button>
+      <input type="file" id="b-file" accept="application/json,.json" hidden>
+    </div>
+    <p class="note" id="b-msg"></p>
+    <div class="actions"><span></span><button class="btn" id="b-close" type="button">Close</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* Local storage layer: same small API the page used online, backed by IndexedDB on this device. */
+(function () {
+  var DB_NAME = "scale-modeling";
+  var COLS = ["kits", "paints", "shopping"];
+  var mem = { kits: {}, paints: {}, shopping: {} };
+  var subs = { kits: [], paints: [], shopping: [] };
+  var photoUrls = {};   // id -> object URL
+  var blobs = {};       // id -> Blob
+  var idb = null;
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); }
+  function clone(o) { return JSON.parse(JSON.stringify(o)); }
+
+  function openIdb() {
+    return new Promise(function (res, rej) {
+      if (!window.indexedDB) return rej(new Error("IndexedDB is not available"));
+      var r = indexedDB.open(DB_NAME, 1);
+      r.onupgradeneeded = function () {
+        var d = r.result;
+        COLS.concat(["photos"]).forEach(function (s) { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); });
+      };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+      r.onblocked = function () { rej(new Error("blocked")); };
+    });
+  }
+  function tx(store, fn) {
+    return new Promise(function (res, rej) {
+      if (!idb) return res();
+      var t = idb.transaction(store, "readwrite");
+      fn(t.objectStore(store));
+      t.oncomplete = function () { res(); };
+      t.onerror = function () { rej(t.error || new Error("write failed")); };
+      t.onabort = function () { rej(t.error || new Error("write aborted")); };
+    });
+  }
+  function getAll(store) {
+    return new Promise(function (res, rej) {
+      if (!idb) return res({});
+      var out = {}, t = idb.transaction(store, "readonly"), c = t.objectStore(store).openCursor();
+      c.onsuccess = function () { var cur = c.result; if (cur) { out[cur.key] = cur.value; cur.continue(); } };
+      t.oncomplete = function () { res(out); };
+      t.onerror = function () { rej(t.error); };
+    });
+  }
+
+  function snapshot(col) {
+    return {
+      docs: Object.keys(mem[col]).map(function (id) { return { id: id, data: function () { return clone(mem[col][id]); } }; }),
+      metadata: { fromCache: false }
+    };
+  }
+  function fire(col) {
+    subs[col].slice().forEach(function (f) { try { f(snapshot(col)); } catch (e) { console.error(e); } });
+  }
+  function write(col, id, data) {
+    return tx(col, function (s) { s.put(data, id); }).then(function () { mem[col][id] = data; fire(col); });
+  }
+  function remove(col, id) {
+    return tx(col, function (s) { s.delete(id); }).then(function () { delete mem[col][id]; fire(col); });
+  }
+  function collection(col) {
+    if (!mem[col]) throw new TypeError("Unknown collection " + col);
+    return {
+      onSnapshot: function (next) {
+        subs[col].push(next);
+        setTimeout(function () { next(snapshot(col)); }, 0);
+        return function () { subs[col] = subs[col].filter(function (f) { return f !== next; }); };
+      },
+      doc: function (id) {
+        id = id || uid();
+        return {
+          id: id,
+          set: function (d) { return write(col, id, clone(d)); },
+          update: function (d) {
+            if (!mem[col][id]) return Promise.reject({ code: "invalid_argument" });
+            return write(col, id, Object.assign({}, mem[col][id], clone(d)));
+          },
+          delete: function () { return remove(col, id); }
+        };
+      },
+      add: function (d) { var id = uid(); return write(col, id, clone(d)).then(function () { return { id: id }; }); }
+    };
+  }
+
+  var assets = {
+    upload: function (blob) {
+      var id = uid();
+      return tx("photos", function (s) { s.put(blob, id); }).then(function () {
+        blobs[id] = blob; photoUrls[id] = URL.createObjectURL(blob);
+        return { id: id, url: photoUrls[id], sizeBytes: blob.size, contentType: blob.type };
+      });
+    },
+    delete: function (id) {
+      return tx("photos", function (s) { s.delete(id); }).then(function () {
+        if (photoUrls[id]) URL.revokeObjectURL(photoUrls[id]);
+        delete photoUrls[id]; delete blobs[id];
+        return { deleted: true };
+      });
+    }
+  };
+  window.photoSrc = function (id) { return photoUrls[id] || ""; };
+
+  /* Backup */
+  function toList(o) { return Object.keys(o).map(function (id) { return Object.assign({ id: id }, o[id]); }); }
+  function blobToDataUrl(b) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader(); r.onload = function () { res(r.result); }; r.onerror = function () { rej(r.error); }; r.readAsDataURL(b);
+    });
+  }
+  window.exportAll = function () {
+    var used = {};
+    Object.keys(mem.kits).forEach(function (k) { var i = mem.kits[k].img; if (i && blobs[i]) used[i] = 1; });
+    return Promise.all(Object.keys(used).map(function (i) { return blobToDataUrl(blobs[i]).then(function (u) { return [i, u]; }); })).then(function (pairs) {
+      var photos = {}; pairs.forEach(function (p) { photos[p[0]] = p[1]; });
+      return { app: "scale-modeling", version: 1, exported: new Date().toISOString(), kits: toList(mem.kits), paints: toList(mem.paints), shopping: toList(mem.shopping), photos: photos };
+    });
+  };
+  window.importAll = function (obj) {
+    if (!obj || obj.app !== "scale-modeling" || !Array.isArray(obj.kits)) return Promise.reject(new Error("This file is not a Scale Modeling backup."));
+    var counts = { kits: 0, paints: 0, shopping: 0, photos: 0 }, work = Promise.resolve(), okId = /^[A-Za-z0-9_-]{1,100}$/;
+    var phs = obj.photos && typeof obj.photos === "object" ? obj.photos : {};
+    Object.keys(phs).forEach(function (id) {
+      if (!okId.test(id) || typeof phs[id] !== "string" || phs[id].indexOf("data:image/") !== 0) return;
+      work = work.then(function () {
+        return fetch(phs[id]).then(function (r) { return r.blob(); }).then(function (b) {
+          return tx("photos", function (s) { s.put(b, id); }).then(function () {
+            if (photoUrls[id]) URL.revokeObjectURL(photoUrls[id]);
+            blobs[id] = b; photoUrls[id] = URL.createObjectURL(b); counts.photos++;
+          });
+        });
+      });
+    });
+    COLS.forEach(function (col) {
+      (Array.isArray(obj[col]) ? obj[col] : []).forEach(function (item) {
+        if (!item || typeof item.id !== "string" || !okId.test(item.id)) return;
+        var d = Object.assign({}, item); delete d.id;
+        work = work.then(function () { return write2(col, item.id, d).then(function () { counts[col]++; }); });
+      });
+    });
+    return work.then(function () { COLS.forEach(fire); return counts; });
+  };
+  function write2(col, id, data) { return tx(col, function (s) { s.put(data, id); }).then(function () { mem[col][id] = data; }); }
+
+  /* Start */
+  var ready = openIdb().then(function (d) { idb = d; }).catch(function () { idb = null; window.storageProblem = true; })
+    .then(function () { return Promise.all(COLS.concat(["photos"]).map(getAll)); })
+    .then(function (r) {
+      COLS.forEach(function (c, i) { mem[c] = r[i]; });
+      Object.keys(r[3]).forEach(function (id) { blobs[id] = r[3][id]; photoUrls[id] = URL.createObjectURL(r[3][id]); });
+      if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    }).catch(function () { window.storageProblem = true; });
+
+  window.claude = {
+    use: function (name) {
+      return ready.then(function () {
+        if (name === "db") return { collection: collection, doc: function () {} };
+        if (name === "assets") return assets;
+        return null;
+      });
+    }
+  };
+})();
+</script>
+<script>
+(function () {
+  var STATUS = {
+    built: { label: "Built", next: null },
+    wip: { label: "In progress", next: "built", nextLabel: "Done", alt: "hold", altLabel: "Hold" },
+    hold: { label: "On hold", next: "wip", nextLabel: "Resume" },
+    stash: { label: "Stash", next: "wip", nextLabel: "Start build" },
+    wish: { label: "Wishlist", next: "stash", nextLabel: "Bought" }
+  };
+  var TABS = [["all", "All"], ["built", "Built"], ["wip", "In progress"], ["hold", "On hold"], ["stash", "Stash"], ["wish", "Wishlist"]];
+  var $ = function (id) { return document.getElementById(id); };
+  var state = { kits: [], tab: "all", q: "", brand: "", scale: "", sort: "new", editing: null, file: null, removeImg: false, confirmDel: false, loaded: false, mixes: [],
+    paints: [], ploaded: false, pq: "", pbrand: "", ptype: "", pstock: "", pediting: null, pconfirmDel: false, pnext: false,
+    items: [], sloaded: false, sediting: null, sconfirmDel: false, snext: false, clearing: false };
+  var db = null, assets = null, toastT = null;
+
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    if (attrs) for (var k in attrs) {
+      if (k === "text") el.textContent = attrs[k];
+      else if (k === "class") el.className = attrs[k];
+      else if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), attrs[k]);
+      else el.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) el.appendChild(c); });
+    return el;
+  }
+  function eur(n) { return "€ " + Number(n || 0).toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  function toast(msg) {
+    var t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastT); toastT = setTimeout(function () { t.hidden = true; }, 4000);
+  }
+  function scaleNum(s) { var m = String(s || "").match(/(\d+)\s*$/); return m ? Number(m[1]) : 99999; }
+  function safeLink(u) { return typeof u === "string" && u.indexOf("https://") === 0 ? u : null; }
+  function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+  /* Shopping list */
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
+  function onList(kind, id) { return state.items.some(function (i) { return i.kind === kind && i.ref === id && !i.done; }); }
+
+  function addToList(kind, src) {
+    if (!db) return;
+    if (onList(kind, src.id)) { toast("Already on the shopping list."); return; }
+    var isKit = kind === "kit";
+    var data = {
+      name: isKit ? [src.brand, src.name].filter(Boolean).join(" ") + (src.scale ? " (" + src.scale + ")" : "") : paintLabel(src),
+      qty: 1, price: isKit && typeof src.price === "number" ? src.price : null,
+      link: isKit && safeLink(src.link) ? src.link : "", note: isKit && src.nr ? "Kit no. " + src.nr : "",
+      kind: kind, ref: src.id, done: false, added: Date.now()
+    };
+    db.collection("shopping").add(data).then(function () { toast("Added to the shopping list."); })
+      .catch(function () { toast("Saving failed. Try again."); });
+  }
+  function listBtn(kind, src) {
+    var on = onList(kind, src.id);
+    var b = h("button", { class: "btn small", type: "button", text: on ? "On list" : "+ List", title: on ? "Already on the shopping list" : "Add to the shopping list", onclick: function () { addToList(kind, src); } });
+    if (on) b.disabled = true;
+    return b;
+  }
+
+  function toggleDone(it) {
+    if (!db) return;
+    var done = !it.done;
+    db.collection("shopping").doc(it.id).update(done ? { done: true, doneAt: Date.now() } : { done: false, doneAt: 0 }).then(function () {
+      if (!done) return;
+      if (it.kind === "kit") {
+        var k = byId(state.kits, it.ref);
+        if (k && k.status === "wish") { db.collection("kits").doc(k.id).update({ status: "stash" }); toast("Bought. Kit moved to Stash."); }
+      } else if (it.kind === "paint") {
+        var p = byId(state.paints, it.ref);
+        if (p && p.stock !== "have") { db.collection("paints").doc(p.id).update({ stock: "have" }); toast("Bought. Paint marked as in stock."); }
+      }
+    }).catch(function () { toast("Update failed. Try again."); });
+  }
+
+  function srow(it) {
+    var chk = h("button", { class: "chk" + (it.done ? " on" : ""), type: "button", role: "checkbox", "aria-checked": String(!!it.done),
+      "aria-label": (it.done ? "Put back on the list: " : "Mark as bought: ") + it.name, onclick: function () { toggleDone(it); } });
+    chk.textContent = it.done ? "✓" : "";
+    var qty = Number(it.qty) > 1 ? " ×" + it.qty : "";
+    var tag = it.kind === "kit" ? "Kit" : it.kind === "paint" ? "Paint" : "Other";
+    var link = safeLink(it.link);
+    var total = typeof it.price === "number" ? eur(it.price * (Number(it.qty) || 1)) : "";
+    return h("li", { class: "srow" + (it.done ? " done" : "") }, [
+      chk,
+      h("div", { class: "smain" }, [
+        h("button", { class: "sname", type: "button", text: it.name + qty, onclick: function () { sopen(it); } }),
+        h("div", { class: "meta", text: [tag, it.note].filter(Boolean).join(" · ") }),
+        link ? h("a", { class: "lnk", href: link, target: "_blank", rel: "noopener noreferrer", text: "Open link" }) : null
+      ]),
+      h("div", { class: "sprice", text: total })
+    ]);
+  }
+
+  function renderShopping() {
+    var open = state.items.filter(function (i) { return !i.done; }).sort(function (a, b) { return (a.added || 0) - (b.added || 0); });
+    var done = state.items.filter(function (i) { return i.done; }).sort(function (a, b) { return (b.doneAt || 0) - (a.doneAt || 0); });
+    var total = 0;
+    open.forEach(function (i) { if (typeof i.price === "number") total += i.price * (Number(i.qty) || 1); });
+    $("v-shop").textContent = "Shopping" + (open.length ? " (" + open.length + ")" : "");
+
+    var led = $("sledger"); led.textContent = "";
+    function cell(cls, label, n) { led.appendChild(h("div", { class: cls }, [h("b", { text: String(n) }), h("span", { text: label })])); }
+    cell("c-wish", "To buy", open.length);
+    cell("c-stash", "Estimated total", eur(total));
+    cell("c-built", "Bought", done.length);
+
+    var box = $("slist"); box.textContent = ""; $("sstatus").hidden = true;
+    if (!state.sloaded && !state.items.length) { box.appendChild(h("div", { class: "sempty", text: "Loading shopping list..." })); return; }
+    if (!state.items.length) {
+      box.appendChild(h("div", { class: "empty sgap" }, [
+        h("h2", { text: "Your list is empty" }),
+        h("p", { text: "Type an item above, or press + List on a wishlist kit or a paint that is running low." })
+      ]));
+      return;
+    }
+    box.appendChild(h("div", { class: "shead" }, [h("span", { text: "To buy" })]));
+    if (open.length) box.appendChild(h("ul", { class: "slist" }, open.map(srow)));
+    else box.appendChild(h("div", { class: "sempty", text: "Nothing left to buy." }));
+    if (done.length) {
+      box.appendChild(h("div", { class: "shead" }, [
+        h("span", { text: "Bought" }),
+        h("button", { class: "btn small", type: "button", text: state.clearing ? "Sure? Remove all bought" : "Clear bought", onclick: function () {
+          if (!state.clearing) { state.clearing = true; renderShopping(); setTimeout(function () { if (state.clearing) { state.clearing = false; renderShopping(); } }, 5000); return; }
+          state.clearing = false;
+          Promise.all(done.map(function (i) { return db.collection("shopping").doc(i.id).delete(); }))
+            .then(function () { toast("Cleared bought items."); }).catch(function () { toast("Delete failed."); });
+        } })
+      ]));
+      box.appendChild(h("ul", { class: "slist" }, done.map(srow)));
+    }
+  }
+
+  function sopen(it) {
+    state.sediting = it; state.sconfirmDel = false;
+    $("sftitle").textContent = it ? "Edit item" : "Add item";
+    $("s-name").value = it ? it.name || "" : "";
+    $("s-qty").value = it ? (it.qty || 1) : 1;
+    $("s-price").value = it && typeof it.price === "number" ? it.price : "";
+    $("s-link").value = it ? it.link || "" : "";
+    $("s-note").value = it ? it.note || "" : "";
+    $("sdel").hidden = !it; $("sdel").textContent = "Delete";
+    $("ssave2").hidden = !!it;
+    $("ssave").disabled = false; $("ssave2").disabled = false;
+    $("s-overlay").hidden = false;
+    setTimeout(function () { $("s-name").focus(); }, 0);
+  }
+  function sclose() { $("s-overlay").hidden = true; state.sediting = null; }
+
+  /* Paint list */
+  var STOCK = { have: "In stock", low: "Running low", out: "Out" };
+  var STOCK_NEXT = { have: "low", low: "out", out: "have" };
+  var TYPE_ALIAS = { Acryl: "Acrylic", Olie: "Oil", Overig: "Other" };
+  function normType(t) { return TYPE_ALIAS[t] || t; }
+  var DEFAULT_BRANDS = ["Tamiya", "Vallejo", "Mr. Color", "Gunze", "AK Interactive", "Ammo by Mig", "Humbrol", "Revell", "Citadel", "Mr. Hobby", "Mission Models", "Hataka", "Lifecolor", "Model Master"];
+  function hexOk(c) { return /^#[0-9a-f]{6}$/i.test(c || ""); }
+  function paintLabel(p) { return [p.brand, p.code, p.name].filter(Boolean).join(" "); }
+
+  function pvisible() {
+    var q = state.pq.trim().toLowerCase();
+    return state.paints.filter(function (p) {
+      if (state.pbrand && p.brand !== state.pbrand) return false;
+      if (state.ptype && normType(p.type) !== state.ptype) return false;
+      if (state.pstock && p.stock !== state.pstock) return false;
+      if (q && [p.brand, p.code, p.name, p.type, p.notes].join(" ").toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    }).sort(function (a, b) {
+      return String(a.brand).localeCompare(String(b.brand), "en") ||
+        String(a.code || a.name).localeCompare(String(b.code || b.name), "en", { numeric: true });
+    });
+  }
+
+  function renderPLedger() {
+    var c = { have: 0, low: 0, out: 0 };
+    state.paints.forEach(function (p) { if (c[p.stock] != null) c[p.stock]++; });
+    var box = $("pledger"); box.textContent = "";
+    function cell(cls, label, n) { box.appendChild(h("div", { class: cls }, [h("b", { text: String(n) }), h("span", { text: label })])); }
+    cell("c-stash", "Paints", state.paints.length);
+    cell("c-built", "In stock", c.have);
+    cell("c-wish", "Running low", c.low);
+    cell("c-wip", "Out", c.out);
+  }
+
+  function renderPFilters() {
+    var brands = [];
+    state.paints.forEach(function (p) { if (p.brand && brands.indexOf(p.brand) < 0) brands.push(p.brand); });
+    brands.sort(function (a, b) { return a.localeCompare(b, "en"); });
+    fillSelect($("pbrand"), brands, "All brands", state.pbrand);
+    if (brands.indexOf(state.pbrand) < 0) state.pbrand = "";
+    var dl = $("dl-pbrand"); dl.textContent = "";
+    DEFAULT_BRANDS.filter(function (b) { return brands.indexOf(b) < 0; }).concat(brands).forEach(function (b) { dl.appendChild(h("option", { value: b })); });
+    var dp = $("dl-paint"); dp.textContent = "";
+    state.paints.forEach(function (p) { dp.appendChild(h("option", { value: paintLabel(p) })); });
+  }
+
+  function cycleStock(p, cur) {
+    if (!db) return;
+    db.collection("paints").doc(p.id).update({ stock: STOCK_NEXT[cur] }).catch(function () { toast("Update failed. Try again."); });
+  }
+
+  function pcard(p) {
+    var sw = h("button", { class: "swatch", type: "button", "aria-label": "Edit " + paintLabel(p), onclick: function () { popen(p); } });
+    sw.style.backgroundColor = hexOk(p.color) ? p.color : "#888888";
+    var stock = STOCK[p.stock] ? p.stock : "have";
+    var l1 = [p.brand, p.code].filter(Boolean).join(" · "), l2 = [normType(p.type), p.size].filter(Boolean).join(" · ");
+    return h("article", { class: "pcard" }, [sw, h("div", { class: "pbody" }, [
+      h("h3", { class: "name", text: p.name || p.code || "Paint" }),
+      l1 ? h("div", { class: "meta", text: l1 }) : null,
+      l2 ? h("div", { class: "meta", text: l2 }) : null,
+      p.notes ? h("div", { class: "meta", text: p.notes }) : null,
+      h("div", { class: "prow" }, [
+        h("button", { class: "stock st-" + stock, type: "button", title: "Click to change stock", text: STOCK[stock], onclick: function () { cycleStock(p, stock); } }),
+        listBtn("paint", p)
+      ])
+    ])]);
+  }
+
+  function renderPGrid() {
+    var grid = $("pgrid"); grid.textContent = "";
+    $("pstatus").hidden = true;
+    if (!state.ploaded && !state.paints.length) { grid.appendChild(h("div", { class: "empty" }, [h("p", { text: "Loading paints..." })])); return; }
+    var list = pvisible();
+    if (!list.length) {
+      var none = !state.paints.length;
+      grid.appendChild(h("div", { class: "empty" }, [
+        h("h2", { text: none ? "No paints yet" : "Nothing found" }),
+        h("p", { text: none ? "Keep your paints from several brands in one list, with code, colour and stock. They show up as suggestions when you write a mix." : "No paints match this filter. Change the search or the filters." }),
+        none ? h("button", { class: "btn primary", type: "button", text: "+ Add your first paint", onclick: function () { popen(null); } }) : null
+      ]));
+      return;
+    }
+    list.forEach(function (p) { grid.appendChild(pcard(p)); });
+  }
+  function renderPaints() { renderPLedger(); renderPFilters(); renderPGrid(); }
+
+  function popen(p, prefill) {
+    state.pediting = p; state.pconfirmDel = false;
+    prefill = prefill || {};
+    $("pftitle").textContent = p ? "Edit paint" : "Add paint";
+    $("p-brand").value = p ? p.brand || "" : (prefill.brand != null ? prefill.brand : state.pbrand || "");
+    $("p-code").value = p ? p.code || "" : "";
+    $("p-name").value = p ? p.name || "" : "";
+    $("p-type").value = p ? normType(p.type || "Acrylic") : (prefill.type || state.ptype || "Acrylic");
+    $("p-stock").value = p ? (STOCK[p.stock] ? p.stock : "have") : "have";
+    $("p-color").value = p && hexOk(p.color) ? p.color : "#888888";
+    $("p-size").value = p ? p.size || "" : "";
+    $("p-notes").value = p ? p.notes || "" : "";
+    $("pdel").hidden = !p; $("pdel").textContent = "Delete";
+    $("psave2").hidden = !!p;
+    $("psave").disabled = false; $("psave2").disabled = false;
+    $("p-overlay").hidden = false;
+    setTimeout(function () { $(prefill.brand ? "p-code" : "p-brand").focus(); }, 0);
+  }
+  function pclose() { $("p-overlay").hidden = true; state.pediting = null; }
+
+  /* Paint mixes */
+  function mixText(k) {
+    return (Array.isArray(k.mixes) ? k.mixes : []).map(function (m) {
+      return [m.part, m.thinner, m.pressure, m.note].concat((m.recipe || []).map(function (r) { return r.paint; })).join(" ");
+    }).join(" ");
+  }
+  function cloneMixes(k) {
+    var src = k && Array.isArray(k.mixes) ? k.mixes : [];
+    return src.map(function (m) {
+      return { part: m.part || "", thinner: m.thinner || "", pressure: m.pressure || "", note: m.note || "",
+        recipe: (m.recipe || []).map(function (r) { return { paint: r.paint || "", parts: r.parts || "" }; }) };
+    });
+  }
+  function cleanMixes() {
+    return state.mixes.map(function (m) {
+      return { part: m.part.trim(), thinner: m.thinner.trim(), pressure: m.pressure.trim(), note: m.note.trim(),
+        recipe: m.recipe.map(function (r) { return { paint: r.paint.trim(), parts: String(r.parts).trim() }; }).filter(function (r) { return r.paint; }) };
+    }).filter(function (m) { return m.part || m.recipe.length; });
+  }
+  function mixInput(ph, val, cb, cls) {
+    var attrs = { placeholder: ph, "aria-label": ph, class: cls };
+    if (cls === "paint") attrs.list = "dl-paint";
+    var i = h("input", attrs);
+    i.value = val == null ? "" : val;
+    i.addEventListener("input", function () { cb(i.value); });
+    return i;
+  }
+  function renderMixes() {
+    var box = $("mixes"); box.textContent = "";
+    state.mixes.forEach(function (m, mi) {
+      var rec = h("div", { class: "recipe" });
+      m.recipe.forEach(function (r, ri) {
+        rec.appendChild(h("div", { class: "rline" }, [
+          mixInput("Paint, e.g. XF-62 Olive Drab", r.paint, function (v) { r.paint = v; }, "paint"),
+          mixInput("Parts", r.parts, function (v) { r.parts = v; }, "parts"),
+          h("button", { class: "btn small", type: "button", text: "×", "aria-label": "Remove paint", onclick: function () { m.recipe.splice(ri, 1); renderMixes(); } })
+        ]));
+      });
+      box.appendChild(h("div", { class: "mix" }, [
+        h("div", { class: "mixhead" }, [
+          mixInput("Part, e.g. Upper hull", m.part, function (v) { m.part = v; }, "part"),
+          h("button", { class: "btn small", type: "button", text: "Remove mix", onclick: function () { state.mixes.splice(mi, 1); renderMixes(); } })
+        ]),
+        rec,
+        h("div", null, [h("button", { class: "btn small", type: "button", text: "+ Paint", onclick: function () { m.recipe.push({ paint: "", parts: "" }); renderMixes(); } })]),
+        h("div", { class: "mixmeta" }, [
+          mixInput("Thinner, e.g. 40% X-20A", m.thinner, function (v) { m.thinner = v; }, "thin"),
+          mixInput("Pressure, e.g. 1.5 bar", m.pressure, function (v) { m.pressure = v; }, "psi"),
+          mixInput("Note, e.g. 2 coats, 15 min drying", m.note, function (v) { m.note = v; }, "mnote")
+        ])
+      ]));
+    });
+  }
+  function mixDetails(k) {
+    var ms = Array.isArray(k.mixes) ? k.mixes : [];
+    if (!ms.length) return null;
+    var d = h("details", { class: "mixes-d" }, [h("summary", { text: "Paint mixes (" + ms.length + ")" })]);
+    ms.forEach(function (m) {
+      var rc = (m.recipe || []).map(function (r) { return (r.parts ? r.parts + " " : "") + r.paint; }).join(" + ");
+      var extra = [m.thinner ? "Thinner: " + m.thinner : "", m.pressure ? "Pressure: " + m.pressure : "", m.note].filter(Boolean).join(" · ");
+      d.appendChild(h("div", { class: "mixline" }, [
+        h("b", { text: m.part || "Mix" }),
+        rc ? h("div", { class: "rc", text: rc }) : null,
+        extra ? h("div", { class: "rc", text: extra }) : null
+      ]));
+    });
+    return d;
+  }
+
+  function visible() {
+    var q = state.q.trim().toLowerCase();
+    var list = state.kits.filter(function (k) {
+      if (state.tab !== "all" && k.status !== state.tab) return false;
+      if (state.brand && k.brand !== state.brand) return false;
+      if (state.scale && k.scale !== state.scale) return false;
+      if (q) { var hay = [k.name, k.brand, k.nr, k.cat, k.notes, mixText(k)].join(" ").toLowerCase(); if (hay.indexOf(q) < 0) return false; }
+      return true;
+    });
+    var s = state.sort;
+    list.sort(function (a, b) {
+      if (s === "name") return String(a.name).localeCompare(String(b.name), "en");
+      if (s === "brand") return String(a.brand || "~").localeCompare(String(b.brand || "~"), "en") || String(a.name).localeCompare(String(b.name), "en");
+      if (s === "scale") return scaleNum(a.scale) - scaleNum(b.scale) || String(a.name).localeCompare(String(b.name), "en");
+      if (s === "price") return (b.price || 0) - (a.price || 0);
+      return (b.added || 0) - (a.added || 0);
+    });
+    return list;
+  }
+
+  function renderLedger() {
+    var c = { built: 0, wip: 0, hold: 0, stash: 0, wish: 0 }, v = { stash: 0, wish: 0 };
+    state.kits.forEach(function (k) {
+      if (c[k.status] != null) c[k.status]++;
+      if (k.status === "stash" || k.status === "wip" || k.status === "hold") v.stash += k.price || 0;
+      if (k.status === "wish") v.wish += k.price || 0;
+    });
+    var box = $("ledger"); box.textContent = "";
+    function cell(cls, label, n, small) {
+      box.appendChild(h("div", { class: cls }, [h("b", { text: String(n) }), h("span", { text: label }), small ? h("small", { text: small }) : null]));
+    }
+    cell("c-built", "Built", c.built);
+    cell("c-wip", "In progress", c.wip);
+    cell("c-hold", "On hold", c.hold);
+    cell("c-stash", "Stash", c.stash, v.stash ? eur(v.stash) : "");
+    cell("c-wish", "Wishlist", c.wish, v.wish ? eur(v.wish) : "");
+  }
+
+  function renderTabs() {
+    var box = $("tabs"); box.textContent = "";
+    TABS.forEach(function (t) {
+      var n = t[0] === "all" ? state.kits.length : state.kits.filter(function (k) { return k.status === t[0]; }).length;
+      box.appendChild(h("button", { class: "tab", type: "button", "aria-pressed": String(state.tab === t[0]), onclick: function () { state.tab = t[0]; renderTabs(); renderGrid(); } },
+        [h("span", { text: t[1] }), h("i", { text: String(n) })]));
+    });
+  }
+
+  function fillSelect(sel, values, allLabel, current) {
+    sel.textContent = "";
+    sel.appendChild(h("option", { value: "", text: allLabel }));
+    values.forEach(function (v) { sel.appendChild(h("option", { value: v, text: v })); });
+    sel.value = values.indexOf(current) >= 0 ? current : "";
+  }
+  function renderFilters() {
+    var brands = [], scales = [];
+    state.kits.forEach(function (k) {
+      if (k.brand && brands.indexOf(k.brand) < 0) brands.push(k.brand);
+      if (k.scale && scales.indexOf(k.scale) < 0) scales.push(k.scale);
+    });
+    brands.sort(function (a, b) { return a.localeCompare(b, "en"); });
+    scales.sort(function (a, b) { return scaleNum(a) - scaleNum(b); });
+    fillSelect($("fbrand"), brands, "All brands", state.brand);
+    fillSelect($("fscale"), scales, "All scales", state.scale);
+    if (brands.indexOf(state.brand) < 0) state.brand = "";
+    if (scales.indexOf(state.scale) < 0) state.scale = "";
+    var dl = $("dl-brand"); dl.textContent = "";
+    brands.forEach(function (b) { dl.appendChild(h("option", { value: b })); });
+  }
+
+  function card(k) {
+    var st = STATUS[k.status] || STATUS.stash;
+    var ph = function () { return h("div", { class: "ph" }, [h("b", { text: k.scale || "Kit" }), h("span", { text: k.brand || k.cat || "No photo" })]); };
+    var img;
+    if (k.img && photoSrc(k.img)) {
+      img = h("img", { src: photoSrc(k.img), alt: "Box of " + k.name, loading: "lazy" });
+      img.addEventListener("error", function () { if (img.parentNode) img.parentNode.replaceChild(ph(), img); });
+    } else img = ph();
+    var box = h("button", { class: "box", type: "button", "aria-label": "Edit " + k.name, onclick: function () { openForm(k); } },
+      [img]);
+    var meta = [k.brand, k.nr, k.scale].filter(Boolean).join(" · ");
+    var link = safeLink(k.link), album = safeLink(k.album);
+    var row = h("div", { class: "row" }, [
+      h("span", { class: "price", text: k.price ? eur(k.price) : "" }),
+      h("span", { class: "acts" }, [
+        k.status === "wish" ? listBtn("kit", k) : null,
+        st.alt ? h("button", { class: "btn small", type: "button", text: st.altLabel, onclick: function () { advance(k, st.alt); } }) : null,
+        st.next ? h("button", { class: "btn small", type: "button", text: st.nextLabel, onclick: function () { advance(k, st.next); } }) : null
+      ])
+    ]);
+    var extra = [];
+    if (k.cat) extra.push(k.cat);
+    if (k.status === "built" && k.built) extra.push(new Date(k.built + "T12:00:00").toLocaleDateString("en-GB", { month: "short", year: "numeric" }));
+    return h("article", { class: "card" }, [box, h("div", { class: "info" }, [
+      h("span", { class: "pill s-" + k.status, text: st.label }),
+      h("h3", { class: "name", text: k.name }),
+      meta ? h("div", { class: "meta", text: meta }) : null,
+      extra.length ? h("div", { class: "meta", text: extra.join(" · ") }) : null,
+      mixDetails(k),
+      album || link ? h("div", { class: "links" }, [
+        album ? h("a", { class: "lnk", href: album, target: "_blank", rel: "noopener noreferrer", text: "Build album" }) : null,
+        link ? h("a", { class: "lnk", href: link, target: "_blank", rel: "noopener noreferrer", text: "Shop" }) : null
+      ]) : null,
+      row
+    ])]);
+  }
+
+  function renderGrid() {
+    var grid = $("grid"); grid.textContent = "";
+    var list = visible();
+    $("status").hidden = true;
+    if (!state.loaded && !state.kits.length) {
+      grid.appendChild(h("div", { class: "empty" }, [h("p", { text: "Loading your collection..." })]));
+      return;
+    }
+    if (!list.length) {
+      var none = !state.kits.length;
+      grid.appendChild(h("div", { class: "empty" }, [
+        h("h2", { text: none ? "Your collection is empty" : "Nothing found" }),
+        h("p", { text: none ? "Add a kit with a name, scale and a photo of the box. Set it to Built, Stash or Wishlist." : "No kits match this filter. Change the search or the tabs." }),
+        none ? h("button", { class: "btn primary", type: "button", text: "+ Add your first kit", onclick: function () { openForm(null); } }) : null
+      ]));
+      return;
+    }
+    list.forEach(function (k) { grid.appendChild(card(k)); });
+  }
+  function renderAll() { renderLedger(); renderFilters(); renderTabs(); renderGrid(); }
+
+  /* Save */
+  function save(id, data) {
+    if (!db) return Promise.reject(new Error("db"));
+    return db.collection("kits").doc(id).set(data);
+  }
+  function advance(k, to) {
+    var st = STATUS[k.status]; if (!st) return;
+    to = to || st.next; if (!to) return;
+    var copy = Object.assign({}, k); delete copy.id;
+    copy.status = to;
+    if (copy.status === "built") copy.built = today();
+    save(k.id, copy).catch(function () { toast("Saving failed. Try again."); });
+  }
+
+  function resize(file) {
+    return new Promise(function (res, rej) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var max = 900, r = Math.min(1, max / Math.max(im.width, im.height));
+        var c = document.createElement("canvas"); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+        c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          if (b && b.type === "image/webp") return res(b);
+          c.toBlob(function (j) { j ? res(j) : rej(new Error("resize")); }, "image/jpeg", 0.85);
+        }, "image/webp", 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); rej(new Error("image")); };
+      im.src = url;
+    });
+  }
+
+  /* Form */
+  function setThumb(src) {
+    var t = $("thumb"); t.textContent = "";
+    if (src) t.appendChild(h("img", { src: src, alt: "" })); else t.textContent = "No photo";
+  }
+  function syncBuilt() { $("built-wrap").hidden = $("f-status").value !== "built"; }
+  function openForm(k) {
+    state.editing = k; state.file = null; state.removeImg = false; state.confirmDel = false;
+    $("ftitle").textContent = k ? "Edit kit" : "Add kit";
+    $("f-name").value = k ? k.name || "" : "";
+    $("f-brand").value = k ? k.brand || "" : "";
+    $("f-nr").value = k ? k.nr || "" : "";
+    $("f-scale").value = k ? k.scale || "" : "";
+    $("f-cat").value = k ? k.cat || "" : "";
+    $("f-status").value = k ? k.status || "stash" : (state.tab !== "all" ? state.tab : "wish");
+    $("f-price").value = k && k.price != null ? k.price : "";
+    $("f-built").value = k ? k.built || "" : "";
+    $("f-link").value = k ? k.link || "" : "";
+    $("f-album").value = k ? k.album || "" : "";
+    $("f-notes").value = k ? k.notes || "" : "";
+    $("f-file").value = "";
+    setThumb(k && k.img ? photoSrc(k.img) || null : null);
+    state.mixes = cloneMixes(k); renderMixes();
+    $("pic-wrap").hidden = !assets;
+    $("del").hidden = !k; $("del").textContent = "Delete";
+    $("save").disabled = false; $("save").textContent = "Save";
+    syncBuilt();
+    $("overlay").hidden = false;
+    setTimeout(function () { $("f-name").focus(); }, 0);
+  }
+  function closeForm() { $("overlay").hidden = true; state.editing = null; }
+
+  $("f-status").addEventListener("change", function () {
+    syncBuilt();
+    if ($("f-status").value === "built" && !$("f-built").value) $("f-built").value = today();
+  });
+  $("f-file").addEventListener("change", function () {
+    var f = $("f-file").files[0]; if (!f) return;
+    state.file = f; state.removeImg = false;
+    var r = new FileReader(); r.onload = function () { setThumb(r.result); }; r.readAsDataURL(f);
+  });
+  $("cancel").addEventListener("click", closeForm);
+  $("overlay").addEventListener("mousedown", function (e) { if (e.target === $("overlay")) closeForm(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("overlay").hidden) closeForm(); });
+
+  $("del").addEventListener("click", function () {
+    var k = state.editing; if (!k) return;
+    if (!state.confirmDel) { state.confirmDel = true; $("del").textContent = "Sure? Delete permanently"; return; }
+    $("del").disabled = true;
+    db.collection("kits").doc(k.id).delete().then(function () {
+      if (k.img && assets) assets.delete(k.img).catch(function () {});
+      closeForm(); toast("Kit deleted.");
+    }).catch(function () { toast("Delete failed."); }).then(function () { $("del").disabled = false; });
+  });
+
+  $("form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!db) { toast("Storage isn't available in this view."); return; }
+    var k = state.editing, btn = $("save");
+    btn.disabled = true; btn.textContent = "Saving...";
+    var price = $("f-price").value === "" ? null : Number($("f-price").value);
+    var status = $("f-status").value;
+    var data = {
+      name: $("f-name").value.trim(), brand: $("f-brand").value.trim(), nr: $("f-nr").value.trim(),
+      scale: $("f-scale").value.trim(), cat: $("f-cat").value.trim(), status: status, price: price,
+      link: $("f-link").value.trim(), album: $("f-album").value.trim(), notes: $("f-notes").value.trim(),
+      built: status === "built" ? $("f-built").value : "",
+      img: k && k.img && !state.removeImg ? k.img : "", added: k && k.added ? k.added : Date.now(),
+      mixes: cleanMixes()
+    };
+    var oldImg = k && k.img ? k.img : null, newImg = null;
+    var step = Promise.resolve();
+    if (state.file && assets) {
+      step = resize(state.file).then(function (blob) { return assets.upload(blob); }).then(function (r) { data.img = r.id; newImg = r.id; });
+    }
+    step.then(function () {
+      var id = k ? k.id : db.collection("kits").doc().id;
+      return save(id, data);
+    }).then(function () {
+      if (newImg && oldImg && assets) assets.delete(oldImg).catch(function () {});
+      closeForm(); toast("Saved.");
+    }).catch(function (err) {
+      var msg = err && err.code === "too_large" ? "The photo is too large." : "Saving failed. Try again.";
+      toast(msg);
+    }).then(function () { btn.disabled = false; btn.textContent = "Save"; });
+  });
+
+  $("add").addEventListener("click", function () {
+    if (state.view === "paints") popen(null); else if (state.view === "shopping") sopen(null); else openForm(null);
+  });
+
+  /* View: kits, paints or shopping */
+  function applyView(v) {
+    v = v || (location.hash === "#paints" ? "paints" : location.hash === "#shopping" ? "shopping" : "kits");
+    state.view = v;
+    $("kits-view").hidden = v !== "kits";
+    $("paints-view").hidden = v !== "paints";
+    $("shopping-view").hidden = v !== "shopping";
+    $("v-kits").setAttribute("aria-pressed", String(v === "kits"));
+    $("v-paints").setAttribute("aria-pressed", String(v === "paints"));
+    $("v-shop").setAttribute("aria-pressed", String(v === "shopping"));
+    $("add").textContent = v === "paints" ? "+ Add paint" : v === "shopping" ? "+ Add item" : "+ Add kit";
+  }
+  function go(name, v) { try { location.hash = name; } catch (e) {} applyView(v); }
+  $("v-kits").addEventListener("click", function () { go("kits", "kits"); });
+  $("v-paints").addEventListener("click", function () { go("paints", "paints"); });
+  $("v-shop").addEventListener("click", function () { go("shopping", "shopping"); });
+  window.addEventListener("hashchange", function () { applyView(); });
+
+  /* Edit paint */
+  $("pcancel").addEventListener("click", pclose);
+  $("p-overlay").addEventListener("mousedown", function (e) { if (e.target === $("p-overlay")) pclose(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("p-overlay").hidden) pclose(); });
+  $("psave2").addEventListener("click", function () { state.pnext = true; $("pform").requestSubmit(); });
+  $("pdel").addEventListener("click", function () {
+    var p = state.pediting; if (!p) return;
+    if (!state.pconfirmDel) { state.pconfirmDel = true; $("pdel").textContent = "Sure? Delete permanently"; return; }
+    $("pdel").disabled = true;
+    db.collection("paints").doc(p.id).delete().then(function () { pclose(); toast("Paint deleted."); })
+      .catch(function () { toast("Delete failed."); }).then(function () { $("pdel").disabled = false; });
+  });
+  $("pform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var again = state.pnext; state.pnext = false;
+    if (!db) { toast("Storage isn't available in this view."); return; }
+    var p = state.pediting;
+    $("psave").disabled = true; $("psave2").disabled = true;
+    var data = {
+      brand: $("p-brand").value.trim(), code: $("p-code").value.trim(), name: $("p-name").value.trim(),
+      type: $("p-type").value, stock: $("p-stock").value, color: $("p-color").value,
+      size: $("p-size").value.trim(), notes: $("p-notes").value.trim(), added: p && p.added ? p.added : Date.now()
+    };
+    var id = p ? p.id : db.collection("paints").doc().id;
+    db.collection("paints").doc(id).set(data).then(function () {
+      if (again) { popen(null, { brand: data.brand, type: data.type }); toast("Saved."); }
+      else { pclose(); toast("Saved."); }
+    }).catch(function () {
+      $("psave").disabled = false; $("psave2").disabled = false; toast("Saving failed. Try again.");
+    });
+  });
+  $("pq").addEventListener("input", function (e) { state.pq = e.target.value; renderPGrid(); });
+  $("pbrand").addEventListener("change", function (e) { state.pbrand = e.target.value; renderPGrid(); });
+  $("ptype").addEventListener("change", function (e) { state.ptype = e.target.value; renderPGrid(); });
+  $("pstock").addEventListener("change", function (e) { state.pstock = e.target.value; renderPGrid(); });
+  $("add-mix").addEventListener("click", function () {
+    state.mixes.push({ part: "", thinner: "", pressure: "", note: "", recipe: [{ paint: "", parts: "" }] });
+    renderMixes();
+  });
+  $("q").addEventListener("input", function (e) { state.q = e.target.value; renderGrid(); });
+  $("fbrand").addEventListener("change", function (e) { state.brand = e.target.value; renderGrid(); });
+  $("fscale").addEventListener("change", function (e) { state.scale = e.target.value; renderGrid(); });
+  $("sort").addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
+
+  /* Edit shopping item */
+  $("scancel").addEventListener("click", sclose);
+  $("s-overlay").addEventListener("mousedown", function (e) { if (e.target === $("s-overlay")) sclose(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("s-overlay").hidden) sclose(); });
+  $("ssave2").addEventListener("click", function () { state.snext = true; $("sform").requestSubmit(); });
+  $("sdel").addEventListener("click", function () {
+    var it = state.sediting; if (!it) return;
+    if (!state.sconfirmDel) { state.sconfirmDel = true; $("sdel").textContent = "Sure? Delete permanently"; return; }
+    $("sdel").disabled = true;
+    db.collection("shopping").doc(it.id).delete().then(function () { sclose(); toast("Item deleted."); })
+      .catch(function () { toast("Delete failed."); }).then(function () { $("sdel").disabled = false; });
+  });
+  $("sform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var again = state.snext; state.snext = false;
+    if (!db) { toast("Storage isn't available in this view."); return; }
+    var it = state.sediting;
+    $("ssave").disabled = true; $("ssave2").disabled = true;
+    var data = {
+      name: $("s-name").value.trim(), qty: Math.max(1, Math.round(Number($("s-qty").value) || 1)),
+      price: $("s-price").value === "" ? null : Number($("s-price").value),
+      link: $("s-link").value.trim(), note: $("s-note").value.trim(),
+      kind: it && it.kind ? it.kind : "other", ref: it && it.ref ? it.ref : "",
+      done: it ? !!it.done : false, doneAt: it && it.doneAt ? it.doneAt : 0, added: it && it.added ? it.added : Date.now()
+    };
+    var id = it ? it.id : db.collection("shopping").doc().id;
+    db.collection("shopping").doc(id).set(data).then(function () {
+      if (again) { sopen(null); toast("Saved."); } else { sclose(); toast("Saved."); }
+    }).catch(function () {
+      $("ssave").disabled = false; $("ssave2").disabled = false; toast("Saving failed. Try again.");
+    });
+  });
+  $("s-quick").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var inp = $("s-quick-input"), name = inp.value.trim();
+    if (!name) return;
+    if (!db) { toast("Storage isn't available in this view."); return; }
+    inp.value = "";
+    db.collection("shopping").add({ name: name, qty: 1, price: null, link: "", note: "", kind: "other", ref: "", done: false, doneAt: 0, added: Date.now() })
+      .catch(function () { inp.value = name; toast("Saving failed. Try again."); });
+  });
+
+  renderAll(); renderPaints(); renderShopping(); applyView();
+
+  /* Connect to storage */
+  var slow = setTimeout(function () {
+    if (!state.loaded) { var s = $("status"); s.textContent = "Storage isn't responding yet. What you see may be out of date."; s.hidden = false; }
+  }, 10000);
+  function boot() {
+    if (!window.claude || !window.claude.use) { state.loaded = true; renderAll(); $("status").textContent = "Storage isn't available in this view."; $("status").hidden = false; return; }
+    Promise.all([window.claude.use("db"), window.claude.use("assets")]).then(function (r) {
+      db = r[0]; assets = r[1];
+      if (!db) { state.loaded = true; renderAll(); $("status").textContent = "Sign in to see your collection."; $("status").hidden = false; return; }
+      db.collection("kits").onSnapshot(function (snap) {
+        state.kits = snap.docs.map(function (d) { var x = Object.assign({}, d.data()); x.id = d.id; return x; });
+        if (!snap.metadata.fromCache) { state.loaded = true; clearTimeout(slow); }
+        renderAll();
+      }, function () {
+        state.loaded = true; renderAll();
+        $("status").textContent = "No access to storage."; $("status").hidden = false;
+      });
+      db.collection("paints").onSnapshot(function (snap) {
+        state.paints = snap.docs.map(function (d) { var x = Object.assign({}, d.data()); x.id = d.id; return x; });
+        if (!snap.metadata.fromCache) state.ploaded = true;
+        renderPaints();
+      }, function () {
+        state.ploaded = true; renderPaints();
+        $("pstatus").textContent = "No access to the paint list."; $("pstatus").hidden = false;
+      });
+      db.collection("shopping").onSnapshot(function (snap) {
+        state.items = snap.docs.map(function (d) { var x = Object.assign({}, d.data()); x.id = d.id; return x; });
+        if (!snap.metadata.fromCache) state.sloaded = true;
+        renderShopping(); renderGrid(); renderPGrid();
+      }, function () {
+        state.sloaded = true; renderShopping();
+        $("sstatus").textContent = "No access to the shopping list."; $("sstatus").hidden = false;
+      });
+    }).catch(function () { state.loaded = true; renderAll(); });
+  }
+  boot();
+})();
+</script>
+<script>
+/* Backup panel, storage warning and service worker registration. */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var prepared = null;
+
+  function say(msg) {
+    var t = $("toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(say.t); say.t = setTimeout(function () { t.hidden = true; }, 4000);
+  }
+  function stamp() {
+    var d = new Date();
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  }
+  function lastText() {
+    try {
+      var v = localStorage.getItem("sm-last-export");
+      return v ? "Last export: " + new Date(Number(v)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) + "." : "You have not exported a backup yet.";
+    } catch (e) { return ""; }
+  }
+  function markDone() {
+    try { localStorage.setItem("sm-last-export", String(Date.now())); } catch (e) {}
+    $("b-last").textContent = lastText();
+  }
+  function prepare() {
+    prepared = null;
+    var b = $("b-export"); b.disabled = true; b.textContent = "Preparing...";
+    return window.exportAll().then(function (data) {
+      prepared = new File([JSON.stringify(data)], "scale-modeling-backup-" + stamp() + ".json", { type: "application/json" });
+      $("b-count").textContent = data.kits.length + " kits, " + data.paints.length + " paints, " + data.shopping.length + " shopping items and " + Object.keys(data.photos).length + " photos on this device.";
+      b.disabled = false; b.textContent = "Export backup";
+    }).catch(function () {
+      b.textContent = "Export backup"; $("b-msg").textContent = "Could not prepare the backup.";
+    });
+  }
+  function download(f) {
+    var url = URL.createObjectURL(f), a = document.createElement("a");
+    a.href = url; a.download = f.name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 10000);
+    markDone(); say("Backup downloaded.");
+  }
+
+  $("backup").addEventListener("click", function () {
+    $("b-msg").textContent = ""; $("b-last").textContent = lastText();
+    $("b-overlay").hidden = false; prepare();
+  });
+  $("b-close").addEventListener("click", function () { $("b-overlay").hidden = true; });
+  $("b-overlay").addEventListener("mousedown", function (e) { if (e.target === $("b-overlay")) $("b-overlay").hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("b-overlay").hidden) $("b-overlay").hidden = true; });
+
+  $("b-export").addEventListener("click", function () {
+    var f = prepared; if (!f) return;
+    if (navigator.share && navigator.canShare && navigator.canShare({ files: [f] })) {
+      navigator.share({ files: [f], title: f.name })
+        .then(function () { markDone(); say("Backup shared."); })
+        .catch(function (e) { if (e && e.name === "AbortError") return; download(f); });
+    } else download(f);
+  });
+
+  $("b-import").addEventListener("click", function () { $("b-file").click(); });
+  $("b-file").addEventListener("change", function () {
+    var f = $("b-file").files[0]; if (!f) return;
+    f.text().then(function (txt) {
+      var obj;
+      try { obj = JSON.parse(txt); } catch (e) { throw new Error("That file is not valid JSON."); }
+      return window.importAll(obj);
+    }).then(function (c) {
+      $("b-msg").textContent = "Imported " + c.kits + " kits, " + c.paints + " paints, " + c.shopping + " shopping items and " + c.photos + " photos. Items with the same id were replaced, nothing was deleted.";
+      prepare();
+    }).catch(function (e) {
+      $("b-msg").textContent = (e && e.message) || "Import failed.";
+    }).then(function () { $("b-file").value = ""; });
+  });
+
+  if (window.storageProblem) {
+    var s = $("status");
+    s.textContent = "This browser blocks local storage (private mode?). Changes will be lost when you close the page.";
+    s.hidden = false;
+  }
+  if ("serviceWorker" in navigator && location.protocol !== "file:") {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
