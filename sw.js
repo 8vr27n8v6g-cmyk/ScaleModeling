@@ -1,9 +1,9 @@
 /* Caches the app so it opens offline. Bump CACHE when you upload a new version. */
-var CACHE = "scale-modeling-v4";
+var CACHE = "scale-modeling-v5";
 var SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return Promise.all(SHELL.map(function (u) { return fetch(new Request(u, { cache: "reload" })).then(function (r) { if (!r.ok) throw new Error(u); return c.put(u, r); }); })); }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
@@ -18,7 +18,7 @@ self.addEventListener("fetch", function (e) {
   if (url.origin !== location.origin && !font) return;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(req).then(function (hit) {
-      var net = fetch(req).then(function (r) {
+      var net = fetch(url.origin === location.origin ? new Request(req, { cache: "no-cache" }) : req).then(function (r) {
         if (r && (r.ok || r.type === "opaque")) c.put(req, r.clone());
         return r;
       }).catch(function () { return hit; });
