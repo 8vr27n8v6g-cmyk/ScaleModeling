@@ -219,6 +219,12 @@ input[type=color] { padding: 2px; height: 38px; }
 .srow a.lnk { font-size: .8rem; color: var(--accent); }
 .sempty { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; color: var(--muted); }
 .rmphoto { margin-top: 6px; }
+.lrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; box-shadow: 0 1px 0 rgba(0, 0, 0, .2), 0 12px 20px -14px rgba(0, 0, 0, .65); }
+.lrow .ltitle { font-weight: 600; font-size: 1.02rem; color: var(--fg); overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 3px; }
+.lrow .ldesc { margin: 4px 0 0; color: var(--fg); font-size: .92rem; white-space: pre-line; overflow-wrap: anywhere; }
+.lrow .ltag { display: inline-block; margin-left: 8px; font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 1px 6px; vertical-align: middle; }
+.lmain { min-width: 0; }
+#llist { display: grid; gap: 10px; margin-top: 14px; }
 .pillrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .score { font-family: var(--f-mono); font-size: .8rem; font-weight: 600; color: var(--built); font-variant-numeric: tabular-nums; }
 .mixbtns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
@@ -245,7 +251,7 @@ input[type=color] { padding: 2px; height: 38px; }
   .ledger b { font-size: 1.25rem; }
   .ledger span { font-size: .62rem; letter-spacing: .05em; overflow-wrap: anywhere; }
 }
-@media (max-width: 480px) { .form { grid-template-columns: 1fr; } header.top { padding: 18px 20px; } .seg button { padding: 9px 11px; } .seg { max-width: 100%; overflow-x: auto; } }
+@media (max-width: 480px) { .form { grid-template-columns: 1fr; } header.top { padding: 18px 20px; } .seg button { padding: 9px 9px; font-size: .86rem; } .seg { max-width: 100%; overflow-x: auto; } }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; } }
 
 html { background-color: var(--bg); background-image: var(--camo); background-size: 640px 640px; }
@@ -271,6 +277,7 @@ body { background: transparent; }
         <button type="button" id="v-kits" aria-pressed="true">Kits</button>
         <button type="button" id="v-paints" aria-pressed="false">Paints</button>
         <button type="button" id="v-shop" aria-pressed="false">Shopping</button>
+        <button type="button" id="v-links" aria-pressed="false">Links</button>
         <button type="button" id="v-stats" aria-pressed="false">Stats</button>
       </div>
       <button class="btn primary" id="add" type="button">+ Add kit</button>
@@ -331,6 +338,14 @@ body { background: transparent; }
     </div>
     <div class="note" id="sstatus" hidden></div>
     <div id="slist"></div>
+  </div>
+
+  <div id="links-view" hidden>
+    <div class="bar">
+      <input id="lq" type="search" placeholder="Search links" aria-label="Search links">
+    </div>
+    <div class="note" id="lstatus" hidden></div>
+    <div id="llist"></div>
   </div>
 
   <div id="stats-view" hidden>
@@ -406,6 +421,7 @@ body { background: transparent; }
         <select id="p-stock"><option value="have">In stock</option><option value="low">Running low</option><option value="out">Out</option></select></div>
       <div class="field"><label for="p-color">Swatch colour</label><input id="p-color" type="color" value="#888888"></div>
       <div class="field"><label for="p-size">Size</label><input id="p-size" placeholder="10 ml"></div>
+      <div class="field"><label for="p-qty">Bottles</label><input id="p-qty" type="number" min="1" step="1" inputmode="numeric" value="1"></div>
       <div class="field full"><label for="p-notes">Notes</label><textarea id="p-notes" placeholder="Covers well, not for brushing, good for camo"></textarea></div>
     </div>
     <datalist id="dl-pbrand"></datalist>
@@ -439,6 +455,25 @@ body { background: transparent; }
     </div>
   </form>
 </div>
+<div class="overlay" id="l-overlay" hidden>
+  <form class="panel" id="lform" role="dialog" aria-modal="true" aria-labelledby="lftitle" autocomplete="off">
+    <h2 id="lftitle">Add link</h2>
+    <div class="form">
+      <div class="field full"><label for="l-title">Title</label><input id="l-title" required placeholder="Tamiya paint mix chart"></div>
+      <div class="field full"><label for="l-url">Link</label><input id="l-url" type="url" required placeholder="https://..."></div>
+      <div class="field full"><label for="l-tag">Category</label><input id="l-tag" list="dl-ltag" placeholder="Paint mixing, Reference, Shop"></div>
+      <div class="field full"><label for="l-desc">Description</label><textarea id="l-desc" placeholder="What is useful about this page?"></textarea></div>
+    </div>
+    <datalist id="dl-ltag"></datalist>
+    <div class="actions">
+      <button type="button" class="btn danger" id="ldel" hidden>Delete</button>
+      <div class="r">
+        <button type="button" class="btn" id="lcancel">Cancel</button>
+        <button type="submit" class="btn primary" id="lsave">Save</button>
+      </div>
+    </div>
+  </form>
+</div>
 <div class="overlay" id="b-overlay" hidden>
   <div class="panel bpanel" role="dialog" aria-modal="true" aria-labelledby="bftitle">
     <h2 id="bftitle">Backup</h2>
@@ -460,9 +495,9 @@ body { background: transparent; }
 /* Local storage layer: same small API the page used online, backed by IndexedDB on this device. */
 (function () {
   var DB_NAME = "scale-modeling";
-  var COLS = ["kits", "paints", "shopping"];
-  var mem = { kits: {}, paints: {}, shopping: {} };
-  var subs = { kits: [], paints: [], shopping: [] };
+  var COLS = ["kits", "paints", "shopping", "links"];
+  var mem = { kits: {}, paints: {}, shopping: {}, links: {} };
+  var subs = { kits: [], paints: [], shopping: [], links: [] };
   var photoUrls = {};   // id -> object URL
   var blobs = {};       // id -> Blob
   var idb = null;
@@ -473,7 +508,7 @@ body { background: transparent; }
   function openIdb() {
     return new Promise(function (res, rej) {
       if (!window.indexedDB) return rej(new Error("IndexedDB is not available"));
-      var r = indexedDB.open(DB_NAME, 1);
+      var r = indexedDB.open(DB_NAME, 2);
       r.onupgradeneeded = function () {
         var d = r.result;
         COLS.concat(["photos"]).forEach(function (s) { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); });
@@ -558,7 +593,7 @@ body { background: transparent; }
       });
     }
   };
-  window.itemCount = function () { return Object.keys(mem.kits).length + Object.keys(mem.paints).length + Object.keys(mem.shopping).length; };
+  window.itemCount = function () { return Object.keys(mem.kits).length + Object.keys(mem.paints).length + Object.keys(mem.shopping).length + Object.keys(mem.links).length; };
   window.photoSrc = function (id) { return photoUrls[id] || ""; };
 
   /* Backup */
@@ -573,12 +608,12 @@ body { background: transparent; }
     Object.keys(mem.kits).forEach(function (k) { var i = mem.kits[k].img; if (i && blobs[i]) used[i] = 1; });
     return Promise.all(Object.keys(used).map(function (i) { return blobToDataUrl(blobs[i]).then(function (u) { return [i, u]; }); })).then(function (pairs) {
       var photos = {}; pairs.forEach(function (p) { photos[p[0]] = p[1]; });
-      return { app: "scale-modeling", version: 1, exported: new Date().toISOString(), kits: toList(mem.kits), paints: toList(mem.paints), shopping: toList(mem.shopping), photos: photos };
+      return { app: "scale-modeling", version: 1, exported: new Date().toISOString(), kits: toList(mem.kits), paints: toList(mem.paints), shopping: toList(mem.shopping), links: toList(mem.links), photos: photos };
     });
   };
   window.importAll = function (obj) {
     if (!obj || obj.app !== "scale-modeling" || !Array.isArray(obj.kits)) return Promise.reject(new Error("This file is not a Scale Modeling backup."));
-    var counts = { kits: 0, paints: 0, shopping: 0, photos: 0 }, work = Promise.resolve(), okId = /^[A-Za-z0-9_-]{1,100}$/;
+    var counts = { kits: 0, paints: 0, shopping: 0, links: 0, photos: 0 }, work = Promise.resolve(), okId = /^[A-Za-z0-9_-]{1,100}$/;
     var phs = obj.photos && typeof obj.photos === "object" ? obj.photos : {};
     Object.keys(phs).forEach(function (id) {
       if (!okId.test(id) || typeof phs[id] !== "string" || phs[id].indexOf("data:image/") !== 0) return;
@@ -635,7 +670,7 @@ body { background: transparent; }
   var $ = function (id) { return document.getElementById(id); };
   var state = { kits: [], tab: "all", q: "", brand: "", scale: "", sort: "new", editing: null, file: null, removeImg: false, confirmDel: false, loaded: false, mixes: [],
     paints: [], ploaded: false, pq: "", pbrand: "", ptype: "", pstock: "", pediting: null, pconfirmDel: false, pnext: false,
-    items: [], sloaded: false, sediting: null, sconfirmDel: false, snext: false, clearing: false };
+    items: [], sloaded: false, links: [], lloaded: false, lq: "", lediting: null, lconfirmDel: false, sediting: null, sconfirmDel: false, snext: false, clearing: false };
   var db = null, assets = null, toastT = null;
 
   function h(tag, attrs, kids) {
@@ -771,6 +806,60 @@ body { background: transparent; }
   }
   function sclose() { $("s-overlay").hidden = true; state.sediting = null; }
 
+  /* Links */
+  function cleanUrl(u) {
+    try {
+      var x = new URL(u);
+      Array.from(x.searchParams.keys()).forEach(function (k) { if (/^utm_/i.test(k) || k === "fbclid" || k === "gclid") x.searchParams.delete(k); });
+      return x.toString();
+    } catch (e) { return u; }
+  }
+  function hostOf(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+  function renderLinks() {
+    var box = $("llist"); box.textContent = ""; $("lstatus").hidden = true;
+    $("v-links").textContent = "Links";
+    var dl = $("dl-ltag"); dl.textContent = "";
+    var tags = [];
+    state.links.forEach(function (l) { if (l.tag && tags.indexOf(l.tag) < 0) tags.push(l.tag); });
+    tags.sort(function (a, b) { return a.localeCompare(b, "en"); }).forEach(function (t) { dl.appendChild(h("option", { value: t })); });
+    if (!state.lloaded && !state.links.length) { box.appendChild(h("div", { class: "sempty", text: "Loading links..." })); return; }
+    var q = state.lq.trim().toLowerCase();
+    var list = state.links.filter(function (l) {
+      return !q || [l.title, l.tag, l.desc, hostOf(l.url)].join(" ").toLowerCase().indexOf(q) >= 0;
+    }).sort(function (a, b) { return (a.tag || "").localeCompare(b.tag || "", "en") || (a.title || "").localeCompare(b.title || "", "en"); });
+    if (!list.length) {
+      var none = !state.links.length;
+      box.appendChild(h("div", { class: "empty" }, [
+        h("h2", { text: none ? "No links yet" : "Nothing found" }),
+        h("p", { text: none ? "Keep useful pages here: paint mix charts, reference photos, build guides and shops, each with a note on why it is useful." : "No links match your search." }),
+        none ? h("button", { class: "btn primary", type: "button", text: "+ Add your first link", onclick: function () { lopen(null); } }) : null
+      ]));
+      return;
+    }
+    list.forEach(function (l) {
+      var url = safeLink(l.url);
+      var title = url ? h("a", { class: "ltitle", href: url, target: "_blank", rel: "noopener noreferrer", text: l.title || hostOf(url) }) : h("span", { class: "ltitle", text: l.title || "Link" });
+      var head = h("div", null, [title, l.tag ? h("span", { class: "ltag", text: l.tag }) : null]);
+      box.appendChild(h("article", { class: "lrow" }, [
+        h("div", { class: "lmain" }, [head, url ? h("div", { class: "meta", text: hostOf(url) }) : null, l.desc ? h("p", { class: "ldesc", text: l.desc }) : null]),
+        h("button", { class: "btn small", type: "button", text: "Edit", onclick: function () { lopen(l); } })
+      ]));
+    });
+  }
+  function lopen(l) {
+    state.lediting = l; state.lconfirmDel = false;
+    $("lftitle").textContent = l ? "Edit link" : "Add link";
+    $("l-title").value = l ? l.title || "" : "";
+    $("l-url").value = l ? l.url || "" : "";
+    $("l-tag").value = l ? l.tag || "" : "";
+    $("l-desc").value = l ? l.desc || "" : "";
+    $("ldel").hidden = !l; $("ldel").textContent = "Delete";
+    $("lsave").disabled = false;
+    $("l-overlay").hidden = false;
+    setTimeout(function () { $("l-title").focus(); }, 0);
+  }
+  function lclose() { $("l-overlay").hidden = true; state.lediting = null; }
+
   /* Paint list */
   var STOCK = { have: "In stock", low: "Running low", out: "Out" };
   var STOCK_NEXT = { have: "low", low: "out", out: "have" };
@@ -838,7 +927,8 @@ body { background: transparent; }
     state.paints.forEach(function (p) { if (c[p.stock] != null) c[p.stock]++; });
     var box = $("pledger"); box.textContent = "";
     function cell(cls, label, n) { box.appendChild(h("div", { class: cls }, [h("b", { text: String(n) }), h("span", { text: label })])); }
-    cell("c-stash", "Paints", state.paints.length);
+    var bottles = state.paints.reduce(function (a, p) { return a + (Number(p.qty) > 0 ? Number(p.qty) : 1); }, 0);
+    cell("c-stash", "Paints" + (bottles !== state.paints.length ? " (" + bottles + " bottles)" : ""), state.paints.length);
     cell("c-built", "In stock", c.have);
     cell("c-wish", "Running low", c.low);
     cell("c-wip", "Out", c.out);
@@ -865,7 +955,7 @@ body { background: transparent; }
     var sw = h("button", { class: "swatch", type: "button", "aria-label": "Edit " + paintLabel(p), onclick: function () { popen(p); } });
     sw.style.backgroundColor = hexOk(p.color) ? p.color : "#888888";
     var stock = STOCK[p.stock] ? p.stock : "have";
-    var l1 = [p.brand, p.code].filter(Boolean).join(" · "), l2 = [normType(p.type), p.size].filter(Boolean).join(" · ");
+    var l1 = [p.brand, p.code].filter(Boolean).join(" · "), l2 = [normType(p.type), p.size, Number(p.qty) > 1 ? p.qty + " bottles" : ""].filter(Boolean).join(" · ");
     return h("article", { class: "pcard" }, [sw, h("div", { class: "pbody" }, [
       h("h3", { class: "name", text: p.name || p.code || "Paint" }),
       l1 ? h("div", { class: "meta", text: l1 }) : null,
@@ -908,6 +998,7 @@ body { background: transparent; }
     $("p-stock").value = p ? (STOCK[p.stock] ? p.stock : "have") : "have";
     $("p-color").value = p && hexOk(p.color) ? p.color : "#888888";
     $("p-size").value = p ? p.size || "" : "";
+    $("p-qty").value = p && Number(p.qty) > 0 ? p.qty : 1;
     $("p-notes").value = p ? p.notes || "" : "";
     $("pdel").hidden = !p; $("pdel").textContent = "Delete";
     $("psave2").hidden = !!p;
@@ -1363,29 +1454,32 @@ body { background: transparent; }
   });
 
   $("add").addEventListener("click", function () {
-    if (state.view === "paints") popen(null); else if (state.view === "shopping") sopen(null); else openForm(null);
+    if (state.view === "paints") popen(null); else if (state.view === "shopping") sopen(null); else if (state.view === "links") lopen(null); else openForm(null);
   });
 
   /* View: kits, paints or shopping */
   function applyView(v) {
-    v = v || (location.hash === "#paints" ? "paints" : location.hash === "#shopping" ? "shopping" : location.hash === "#stats" ? "stats" : "kits");
+    v = v || (location.hash === "#paints" ? "paints" : location.hash === "#shopping" ? "shopping" : location.hash === "#stats" ? "stats" : location.hash === "#links" ? "links" : "kits");
     state.view = v;
     $("kits-view").hidden = v !== "kits";
     $("paints-view").hidden = v !== "paints";
     $("shopping-view").hidden = v !== "shopping";
     $("stats-view").hidden = v !== "stats";
+    $("links-view").hidden = v !== "links";
+    $("v-links").setAttribute("aria-pressed", String(v === "links"));
     $("v-kits").setAttribute("aria-pressed", String(v === "kits"));
     $("v-paints").setAttribute("aria-pressed", String(v === "paints"));
     $("v-shop").setAttribute("aria-pressed", String(v === "shopping"));
     $("v-stats").setAttribute("aria-pressed", String(v === "stats"));
     $("add").hidden = v === "stats";
-    $("add").textContent = v === "paints" ? "+ Add paint" : v === "shopping" ? "+ Add item" : "+ Add kit";
+    $("add").textContent = v === "paints" ? "+ Add paint" : v === "shopping" ? "+ Add item" : v === "links" ? "+ Add link" : "+ Add kit";
   }
   function go(name, v) { try { location.hash = name; } catch (e) {} applyView(v); }
   $("v-kits").addEventListener("click", function () { go("kits", "kits"); });
   $("v-paints").addEventListener("click", function () { go("paints", "paints"); });
   $("v-shop").addEventListener("click", function () { go("shopping", "shopping"); });
   $("v-stats").addEventListener("click", function () { go("stats", "stats"); });
+  $("v-links").addEventListener("click", function () { go("links", "links"); });
   window.addEventListener("hashchange", function () { applyView(); });
 
   /* Edit paint */
@@ -1409,7 +1503,7 @@ body { background: transparent; }
     var data = {
       brand: $("p-brand").value.trim(), code: $("p-code").value.trim(), name: $("p-name").value.trim(),
       type: $("p-type").value, stock: $("p-stock").value, color: $("p-color").value,
-      size: $("p-size").value.trim(), notes: $("p-notes").value.trim(), added: p && p.added ? p.added : Date.now()
+      size: $("p-size").value.trim(), qty: Math.max(1, Math.round(Number($("p-qty").value) || 1)), notes: $("p-notes").value.trim(), added: p && p.added ? p.added : Date.now()
     };
     var id = p ? p.id : db.collection("paints").doc().id;
     db.collection("paints").doc(id).set(data).then(function () {
@@ -1431,6 +1525,30 @@ body { background: transparent; }
   $("fbrand").addEventListener("change", function (e) { state.brand = e.target.value; renderGrid(); });
   $("fscale").addEventListener("change", function (e) { state.scale = e.target.value; renderGrid(); });
   $("sort").addEventListener("change", function (e) { state.sort = e.target.value; renderGrid(); });
+
+  /* Edit link */
+  $("lq").addEventListener("input", function () { state.lq = $("lq").value; renderLinks(); });
+  $("lcancel").addEventListener("click", lclose);
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("l-overlay").hidden) lclose(); });
+  $("l-overlay").addEventListener("mousedown", function (e) { if (e.target === $("l-overlay")) lclose(); });
+  $("ldel").addEventListener("click", function () {
+    var l = state.lediting; if (!l || !db) return;
+    if (!state.lconfirmDel) { state.lconfirmDel = true; $("ldel").textContent = "Sure? Delete permanently"; return; }
+    $("ldel").disabled = true;
+    db.collection("links").doc(l.id).delete().then(function () { lclose(); toast("Link deleted."); })
+      .catch(function () { toast("Delete failed."); }).then(function () { $("ldel").disabled = false; });
+  });
+  $("lform").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (!db) { toast("Storage isn't available in this view."); return; }
+    var l = state.lediting, url = cleanUrl($("l-url").value.trim());
+    if (!safeLink(url)) { toast("Use a link that starts with https://"); return; }
+    $("lsave").disabled = true;
+    var data = { title: $("l-title").value.trim(), url: url, tag: $("l-tag").value.trim(), desc: $("l-desc").value.trim(), added: l && l.added ? l.added : Date.now() };
+    var id = l ? l.id : db.collection("links").doc().id;
+    db.collection("links").doc(id).set(data).then(function () { lclose(); toast("Saved."); })
+      .catch(function () { $("lsave").disabled = false; toast("Saving failed. Try again."); });
+  });
 
   /* Edit shopping item */
   $("scancel").addEventListener("click", sclose);
@@ -1474,7 +1592,7 @@ body { background: transparent; }
       .catch(function () { inp.value = name; toast("Saving failed. Try again."); });
   });
 
-  renderAll(); renderPaints(); renderShopping(); applyView();
+  renderAll(); renderPaints(); renderShopping(); renderLinks(); applyView();
 
   /* Connect to storage */
   var slow = setTimeout(function () {
@@ -1508,6 +1626,14 @@ body { background: transparent; }
       }, function () {
         state.sloaded = true; renderShopping();
         $("sstatus").textContent = "No access to the shopping list."; $("sstatus").hidden = false;
+      });
+      db.collection("links").onSnapshot(function (snap) {
+        state.links = snap.docs.map(function (d) { var x = Object.assign({}, d.data()); x.id = d.id; return x; });
+        if (!snap.metadata.fromCache) state.lloaded = true;
+        renderLinks();
+      }, function () {
+        state.lloaded = true; renderLinks();
+        $("lstatus").textContent = "No access to the links."; $("lstatus").hidden = false;
       });
     }).catch(function () { state.loaded = true; renderAll(); });
   }
@@ -1562,7 +1688,7 @@ body { background: transparent; }
     var b = $("b-export"); b.disabled = true; b.textContent = "Preparing...";
     return window.exportAll().then(function (data) {
       prepared = new File([JSON.stringify(data)], "scale-modeling-backup-" + stamp() + ".json", { type: "application/json" });
-      $("b-count").textContent = data.kits.length + " kits, " + data.paints.length + " paints, " + data.shopping.length + " shopping items and " + Object.keys(data.photos).length + " photos on this device.";
+      $("b-count").textContent = data.kits.length + " kits, " + data.paints.length + " paints, " + data.shopping.length + " shopping items, " + (data.links || []).length + " links and " + Object.keys(data.photos).length + " photos on this device.";
       b.disabled = false; b.textContent = "Export backup";
     }).catch(function () {
       b.textContent = "Export backup"; $("b-msg").textContent = "Could not prepare the backup.";
@@ -1602,7 +1728,7 @@ body { background: transparent; }
       try { obj = JSON.parse(txt); } catch (e) { throw new Error("That file is not valid JSON."); }
       return window.importAll(obj);
     }).then(function (c) {
-      $("b-msg").textContent = "Imported " + c.kits + " kits, " + c.paints + " paints, " + c.shopping + " shopping items and " + c.photos + " photos. Items with the same id were replaced, nothing was deleted.";
+      $("b-msg").textContent = "Imported " + c.kits + " kits, " + c.paints + " paints, " + c.shopping + " shopping items, " + c.links + " links and " + c.photos + " photos. Items with the same id were replaced, nothing was deleted.";
       prepare();
     }).catch(function (e) {
       $("b-msg").textContent = (e && e.message) || "Import failed.";
