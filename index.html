@@ -1169,6 +1169,15 @@ body { background: transparent; }
     if (scales.indexOf(state.scale) < 0) state.scale = "";
     var dl = $("dl-brand"); dl.textContent = "";
     brands.forEach(function (b) { dl.appendChild(h("option", { value: b })); });
+    /* Category suggestions: the standard ones plus every category already used on a kit */
+    var cats = ["Aircraft", "Helicopter", "Tank", "Vehicle", "Ship", "Car", "Motorcycle", "Figure", "Sci-fi", "Diorama"], seen = {};
+    cats.forEach(function (c) { seen[c.toLowerCase()] = 1; });
+    state.kits.forEach(function (k) {
+      var c = (k.cat || "").trim();
+      if (c && !seen[c.toLowerCase()]) { seen[c.toLowerCase()] = 1; cats.push(c); }
+    });
+    var dc = $("dl-cat"); dc.textContent = "";
+    cats.forEach(function (c) { dc.appendChild(h("option", { value: c })); });
   }
 
   function card(k) {
